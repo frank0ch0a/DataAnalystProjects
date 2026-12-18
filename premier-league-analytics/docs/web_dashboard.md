@@ -41,4 +41,4 @@ PLA_WEB_URL=http://127.0.0.1:8000/ \
 
 Set `PLA_CHROMIUM_PATH` to use an existing Chromium or Chrome installation. For a restricted browser test environment, `PLA_ECHARTS_LOCAL` can point to bytes matching the pinned CDN script and integrity hash. `PLA_SCREENSHOT_DIR` is optional for local visual review. The browser checks use the audited revision to verify fixture totals, filtered team points, chart rendering, error recovery, keyboard navigation and mobile width.
 
-Public deployment belongs to Stage 10. The eventual artifact will contain the static app and only the active release referenced by the web manifest.
+See [CI and GitHub Pages deployment](deployment.md) for artifact rehearsal, publication approval and the public acceptance checklist.

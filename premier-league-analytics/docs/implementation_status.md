@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0–8 are `COMPLETED`. Git verified the Stage 8 manual commit `fa2d6e8cec8a21fef76b523491b6809b6f401bb6` (`feat: export versioned web and Power BI dashboard data`). Stage 8 is the latest verified commit. Stage 9 is `READY_FOR_MANUAL_COMMIT`.
+Updated 2026-12-18 (America/Montevideo). Stages 0–9 are `COMPLETED`. Git verified the Stage 9 manual commit `7de11cb507ff1902a5cd805735e4c6d484d265e7` (`feat: build interactive Premier League analytics dashboard`). Stage 9 is the latest verified commit. Stage 10 is `AWAITING_VALIDATION`. Its local deliverables are ready for manual commit. Hosted CI, initial owner-approved deployment and public validation are pending.
 
 ## Stage 0 audit
 
@@ -62,16 +62,16 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | 6 — SQL Analytics | COMPLETED | Nine views, query pack, synthetic edge cases, reconciliation to four seasons and verified manual commit. |
 | 7 — Business Analysis | COMPLETED | 13 requirements, 23 KPIs, 14 acceptance scenarios, verified dictionary and manual commit. |
 | 8 — Dashboard Data Export | COMPLETED | Versioned JSON and six CSVs match SQL. Manual commit verified. |
-| 9 — Interactive Web Dashboard | READY_FOR_MANUAL_COMMIT | Five local sections, metric parity, filters, data loading and errors, CSV, keyboard, responsive layout and two themes. |
-| 10 — CI/CD and GitHub Pages | NOT_STARTED | Rebuild from a fresh service, publish approved artifacts after authorization and verify the public URL. |
+| 9 — Interactive Web Dashboard | COMPLETED | Five sections and browser acceptance tests passed locally. Manual commit verified. |
+| 10 — CI/CD and GitHub Pages | AWAITING_VALIDATION | Workflows and complete artifact tested locally. Awaiting manual commit, hosted verification and owner-approved Pages publication and validation. |
 | 11 — Power BI Project | NOT_STARTED | PBIP, PBIR, TMDL, M and DAX delivered with schema and KPI evidence. Record Windows validation or documented fallback. |
 | 12 — Final QA and Portfolio Documentation | NOT_STARTED | Reproduction, security, performance, cross-surface KPI and delivery checks with unresolved items recorded. |
 
-Power BI CSV export is verified. Power Query, TMDL, PBIR, PBIP, report-level static validation and Desktop verification are pending. The web data export is verified locally. Web deployment has not started, and there is no verified URL.
+Power BI CSV export is verified. Power Query, TMDL, PBIR, PBIP, report-level static validation and Desktop verification are pending. The web application and deployment artifact are verified locally. No deployment or public URL has been verified.
 
 ## Stage 1 foundation
 
-- Reused the owner's `requirements.txt` (`requests==2.34.2`) unchanged as the runtime manifest. Added `requirements-dev.txt` with pinned pytest and Ruff. Transitive dependencies are resolved by pip. Python 3.12 is the language target; clean installation and execution were verified on the available Python 3.15.2. Python 3.12 runtime verification remains pending.
+- Reused the owner's `requirements.txt` (`requests==2.34.2`) unchanged as the runtime manifest. Added `requirements-dev.txt` with pinned pytest and Ruff. Transitive dependencies are resolved by pip. The foundation tests ran on Python 3.15.2. Stage 10 later verified the full suite with the project's Python 3.12 target.
 - Added `.gitignore` for local environment files, virtual environments, generated data and caches, and `.env.example` for optional path and log-level overrides. Configuration resolves relative paths from the project directory and leaves absolute paths intact. Logging configuration is explicit at the future application entry point.
 - Added the `src` package, `src/config.py`, `src/logging_config.py`, `pyproject.toml`, `tests/test_foundation.py` and `docs/setup.md`. Updated this ledger. The existing prototype and its uncommitted edits were preserved. Ruff is scoped to project code and excludes that prototype while it awaits Stage 2. Technical decisions are recorded here until `docs/technical_decisions.md` is created.
 - No data was refreshed. The source authorization, historical match coverage, PostgreSQL integration, Power BI deliverables and web deployment retain the audit status above. Database and source integration tests are not applicable to the foundation.
@@ -206,8 +206,23 @@ Power BI CSV export is verified. Power Query, TMDL, PBIR, PBIP, report-level sta
 | Manual review of browser screenshots | Reviewed desktop standings and chart and the dark-theme mobile venue view. |
 | `python -B -m pytest -p no:cacheprovider` | 39 passed and three database-dependent tests skipped. This stage used the already verified static data export. |
 
+## Stage 10 CI and GitHub Pages
+
+- Created the Git-root workflows `../.github/workflows/ci.yml` and `../.github/workflows/data-pipeline.yml` with approved workspace-boundary access. Added `src/export/pages.py`, `scripts/ci_smoke_data.py`, `tests/test_pages.py`, `tests/web/pages.browser.test.mjs` and [the deployment runbook](deployment.md). Updated the web guide, learning log, technical decisions and this ledger. Existing owner changes are outside the stage.
+- CI runs without OpenFootball for its tests and uses ephemeral PostgreSQL plus a browser smoke check. The deployment workflow starts with the audited historical revision, replays any previous public active-season revision and verifies the candidate before packaging. The artifact allowlist contains exactly the static application, active manifest and referenced season files. GitHub workflow actions use full commit pins. Publication requires an explicitly enabled public default branch, a prepared GitHub Pages environment, and an initial manual approval. See [deployment decisions](deployment.md).
+- Local baseline coverage is three complete historical seasons and partial 2026/27 with 50 scored fixtures through 2026-09-20. The isolated PostgreSQL service was stopped after tests. No account settings, pushes or remote runs were performed. Hosted Actions on Ubuntu, the first public Pages deployment and its URL/interaction checks are pending. Power BI CSV export is verified, while Power Query, TMDL, PBIR, PBIP, static report checks and Desktop verification remain pending.
+
+| Stage 10 verification | Result |
+| --- | --- |
+| `git log -4`, `git show --format= --name-status HEAD`, `git show --format= --check HEAD` | Stage 9 commit matched the 14 expected files and passed the whitespace check. |
+| Official public Git tag lookup and `actionlint 1.7.12` on both root workflows | Resolved all six action pins and passed workflow linting. The actionlint archive checksum matched the release checksum. |
+| PostgreSQL 16.16 cold start, SQL initialization, `python -m pip install -r requirements-dev.txt` and `PLA_TEST_POSTGRES=1 python -B -m pytest -p no:cacheprovider` | Schema smoke test and 46 tests passed on a clean Python 3.12.13 environment. |
+| `python -m src.export.pages --output ...` from an empty warehouse and empty data directories | Downloaded and loaded all four seasons, then verified 13 allowlisted files. Replay reproduced the prior release. An incompatible previous-coverage value failed before a new artifact was created and left the prior one intact. |
+| `python -m scripts.ci_smoke_data --work-dir ...` and `node --test tests/web/pages.browser.test.mjs` | Chromium passed against a synthetic artifact served below a project subpath, including the league KPI and club filter. |
+| `pip check`, Ruff, Node metrics, scoped whitespace and workflow checks | Passed. Public deployment permissions were not exercised. |
+
 ## Handoff
 
-- The Stage 9 commit is unconfirmed. From the project directory, use `git add -- dashboards/web/index.html dashboards/web/assets/css/dashboard.css dashboards/web/assets/js/app.mjs dashboards/web/assets/js/charts.mjs dashboards/web/assets/js/components.mjs dashboards/web/assets/js/data.mjs dashboards/web/assets/js/metrics.mjs dashboards/web/assets/js/views.mjs tests/web/metrics.test.mjs tests/web/dashboard.browser.test.mjs docs/web_dashboard.md docs/learning_log.md docs/technical_decisions.md docs/implementation_status.md`.
-- Suggested manual commit message: `feat: build interactive Premier League analytics dashboard`.
-- After owner confirmation, verify the commit. Stage 10 begins with the Git repository root and authorized GitHub Pages settings. Package only the app and the active web data release, add independent CI and refresh workflows, and keep first publication gated on explicit approval.
+- Stage 10 local commit is unconfirmed. From the Git root, use `git add -- .github/workflows/ci.yml .github/workflows/data-pipeline.yml premier-league-analytics/src/export/pages.py premier-league-analytics/scripts/ci_smoke_data.py premier-league-analytics/tests/test_pages.py premier-league-analytics/tests/web/pages.browser.test.mjs premier-league-analytics/docs/deployment.md premier-league-analytics/docs/web_dashboard.md premier-league-analytics/docs/technical_decisions.md premier-league-analytics/docs/learning_log.md premier-league-analytics/docs/implementation_status.md`.
+- Suggested manual commit message: `ci: automate data pipeline and GitHub Pages deployment`.
+- After owner confirmation, verify the commit. The next action is the approved default-branch push and initial Pages setup and validation in the [deployment runbook](deployment.md). Stage 11 follows verified web publication or explicit owner approval to proceed with public validation pending.
