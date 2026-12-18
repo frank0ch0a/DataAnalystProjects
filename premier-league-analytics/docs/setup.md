@@ -23,3 +23,5 @@ set +a
 ```
 
 Source only environment files that you control. Keep local environment files and downloaded or generated data outside Git. Run `python -m src.extract` to fetch the pinned OpenFootball dataset. See [the source contract and verified coverage](api_reference.md) for options and data freshness. The root `fetch_teams.py` file is the historical ESPN prototype.
+
+Run `python -m src.transform` to build the CSV bundle and manifest from the saved captures. See [the transformation and data-quality guide](data_quality.md) for output grains and rules.

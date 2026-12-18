@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0 and 1 are `COMPLETED`. The owner confirmed both manual commits. Git verified the Stage 0 commit `6af0b4ed87892d33604cdf533b2998193e26816c` and the Stage 1 commit `20122f87fd1089167fa99c5b8a93b1609df88a23` (`chore: configure project foundation and development environment`). Stage 1 is the latest verified commit. The owner authorized OpenFootball in place of ESPN for Stage 2, which is `READY_FOR_MANUAL_COMMIT`.
+Updated 2026-12-18 (America/Montevideo). Stages 0–2 are `COMPLETED` and their manual commits are confirmed. Git verified `6af0b4ed87892d33604cdf533b2998193e26816c` (Stage 0), `20122f87fd1089167fa99c5b8a93b1609df88a23` (Stage 1) and `202f70bb76a33ed024f27faefa8a48f86ecc9921` (Stage 2, `feat: extract Premier League data from OpenFootball`). Stage 2 is the latest verified commit. Stage 3 is `READY_FOR_MANUAL_COMMIT`.
 
 ## Stage 0 audit
 
@@ -55,8 +55,8 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | --- | --- | --- |
 | 0 — Repository Audit | COMPLETED | Audit and ledger committed manually and verified. Open data and infrastructure questions remain documented. |
 | 1 — Project Foundation | COMPLETED | Clean install on Python 3.15.2, four tests, Git exclusions and lint and format checks. Manual commit verified. |
-| 2 — OpenFootball Data Extraction | READY_FOR_MANUAL_COMMIT | Four source files verified and saved, three complete result seasons and one partial season, cache replay and offline tests passed. |
-| 3 — Data Transformation and Quality | NOT_STARTED | Typed CSV schemas and tests for invalid, missing and duplicate inputs. |
+| 2 — OpenFootball Data Extraction | COMPLETED | Four source files verified and saved, three complete result seasons and one partial season, cache replay and offline tests passed. Manual commit verified. |
+| 3 — Data Transformation and Quality | READY_FOR_MANUAL_COMMIT | Five typed CSV schemas and reproducible bundle, coverage manifest, tests for invalid, missing and duplicate inputs. |
 | 4 — PostgreSQL Infrastructure | NOT_STARTED | PostgreSQL runs locally with tested schema, indexes, keys and constraints. |
 | 5 — ETL Loading | NOT_STARTED | CLI and transactional batch load verified by consecutive idempotent runs. |
 | 6 — SQL Analytics | NOT_STARTED | SQL views validated against business formulas and expected results. |
@@ -102,8 +102,22 @@ Power BI CSV, Power Query, TMDL, PBIR, PBIP, static validation and Desktop verif
 | `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .`, `python -m pip check` | Passed in the temporary development venv. |
 | Database, Power BI and web integration | Not applicable to extraction. Existing deployment and validation states are unchanged. |
 
+## Stage 3 transformation and quality
+
+- Created `src/transform/__init__.py`, `src/transform/__main__.py`, `src/transform/openfootball.py`, `tests/test_transform.py` and `docs/data_quality.md`. Modified `src/extract/openfootball.py` to share source envelope, snapshot-path and score parsing, and updated `docs/setup.md` and this ledger. The owner's changes to the ESPN prototype are outside the Stage 3 commit.
+- Kept this transformation on the standard library. The typed records, validation and CSV output fit the current data volume without another runtime dependency. Used deterministic UUIDs for club names and season/home/away pairings. The calendar uses continuous ISO dates. The fixture table retains the entire schedule and null scores, and the team-match table includes only scored fixtures, with two mirrored rows apiece. See [data quality](data_quality.md) for technical decisions, source limitations and grain. The source does not support distinguishing unscored statuses. Richer date types and constraints will be implemented in PostgreSQL.
+- Audited bundle from OpenFootball revision `254520874b77d916d77ce64888e7889963b4efc6`: `df7cc10f6582d8546592d473bd169cec8f3deac27407d394ee44f4d6f0a713bb` for the local captures. Counts were 27 clubs, 4 seasons, 1,389 dates, 1,520 fixtures and 2,380 team-match rows. No invalid or duplicate fixtures in the inputs. Results coverage remains three complete seasons and a partial 2026/27 with 50 scores and 330 missing scores. Raw and processed data remain ignored. Power BI exports and Desktop validation, PostgreSQL integration and web deployment are pending later stages.
+
+| Stage 3 verification | Result |
+| --- | --- |
+| `git log -3`, `git show --format= --name-status HEAD`, `git show --format= --check HEAD` | Confirmed the manual Stage 2 commit contains the eight expected files and has no whitespace errors. |
+| `python -B -m src.transform` (twice, using local `data/raw`) | Both offline runs passed and produced the same five CSVs and manifest in the same bundle. |
+| Independent CSV verification with Python `csv`, `hashlib` and `collections` | Verified all file hashes, row counts, unique fixture keys, dimension references, two mirrored team rows per scored fixture and points/null invariants. |
+| `python -B -m pytest -p no:cacheprovider` | 33 tests passed, including 11 Stage 3 cases. |
+| `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .`, `python -m pip check` | Passed on Python 3.15.2. |
+
 ## Handoff
 
-- The Stage 2 commit is unconfirmed. From the project directory, use `git add -- requirements.txt src/extract/__init__.py src/extract/__main__.py src/extract/openfootball.py tests/test_openfootball.py docs/api_reference.md docs/setup.md docs/implementation_status.md`.
-- Suggested manual commit message: `feat: extract Premier League data from OpenFootball`.
-- After the owner confirms the commit, verify it. Begin Stage 3 with the two observed score formats and stable club and fixture identity across seasons. Carry the current-season coverage limitation into the processed datasets and dashboard metadata.
+- The Stage 3 commit is unconfirmed. From the project directory, use `git add -- src/extract/openfootball.py src/transform/__init__.py src/transform/__main__.py src/transform/openfootball.py tests/test_transform.py docs/data_quality.md docs/setup.md docs/implementation_status.md`.
+- Suggested manual commit message: `feat: implement OpenFootball transformation and quality validation`.
+- After the owner confirms the commit, verify it. Start Stage 4 by checking Docker server access and defining PostgreSQL dimensions, fixture and team-match keys and constraints from the verified CSV contract.

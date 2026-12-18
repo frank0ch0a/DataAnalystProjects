@@ -46,7 +46,7 @@ def create_session() -> requests.Session:
     return session
 
 
-def parse_season_document(body: bytes, season: str) -> Coverage:
+def season_matches(body: bytes, season: str) -> list:
     try:
         payload = json.loads(body)
     except (ValueError, UnicodeError) as exc:
@@ -59,7 +59,24 @@ def parse_season_document(body: bytes, season: str) -> Coverage:
     matches = payload.get("matches")
     if not isinstance(matches, list) or not matches:
         raise ExtractionError(f"{season}: expected a non-empty matches list")
+    return matches
 
+
+def full_time_score(score: object, label: str) -> tuple[int, int] | None:
+    full_time = score.get("ft") if isinstance(score, dict) else score
+    if full_time is None:
+        return None
+    if (
+        not isinstance(full_time, list)
+        or len(full_time) != 2
+        or any(type(goals) is not int or goals < 0 for goals in full_time)
+    ):
+        raise ExtractionError(f"{label} has an invalid full-time score")
+    return full_time[0], full_time[1]
+
+
+def parse_season_document(body: bytes, season: str) -> Coverage:
+    matches = season_matches(body, season)
     teams = set()
     fixtures = set()
     score_dates = []
@@ -84,21 +101,24 @@ def parse_season_document(body: bytes, season: str) -> Coverage:
         except (KeyError, TypeError, ValueError) as exc:
             raise ExtractionError(f"{label} has a missing or invalid date") from exc
 
-        score = match.get("score")
-        full_time = score.get("ft") if isinstance(score, dict) else score
-        if full_time is None:
-            continue
-        if (
-            not isinstance(full_time, list)
-            or len(full_time) != 2
-            or any(type(goals) is not int or goals < 0 for goals in full_time)
-        ):
-            raise ExtractionError(f"{label} has an invalid full-time score")
-        score_dates.append(match_date)
+        if full_time_score(match.get("score"), label) is not None:
+            score_dates.append(match_date)
 
     return Coverage(
         len(fixtures), len(teams), len(score_dates), max(score_dates, default=None)
     )
+
+
+def snapshot_path(raw_dir: Path, season: str, revision: str) -> Path:
+    if (
+        not re.fullmatch(r"[0-9]{4}-[0-9]{2}", season)
+        or int(season[-2:]) != (int(season[:4]) + 1) % 100
+    ):
+        raise ExtractionError(f"Invalid season {season!r}; expected YYYY-YY")
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ExtractionError("Use a full lowercase Git commit SHA for --revision")
+
+    return raw_dir / "openfootball" / revision / season / "en.1.json"
 
 
 def extract_season(
@@ -109,15 +129,7 @@ def extract_season(
     *,
     refresh: bool = False,
 ) -> Coverage:
-    if (
-        not re.fullmatch(r"[0-9]{4}-[0-9]{2}", season)
-        or int(season[-2:]) != (int(season[:4]) + 1) % 100
-    ):
-        raise ExtractionError(f"Invalid season {season!r}; expected YYYY-YY")
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ExtractionError("Use a full lowercase Git commit SHA for --revision")
-
-    destination = raw_dir / "openfootball" / revision / season / "en.1.json"
+    destination = snapshot_path(raw_dir, season, revision)
     if not refresh and destination.is_file():
         coverage = parse_season_document(destination.read_bytes(), season)
         LOGGER.info("Used local snapshot for %s at %s", season, revision)
