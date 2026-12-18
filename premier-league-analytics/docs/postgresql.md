@@ -69,3 +69,5 @@ docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_
 ```
 
 `validation.sql` should return zero rows. It audits fixture membership, mirrored scores, exactly two rows per scored fixture, no appearances for unscored fixtures, and dates within the season. The ETL runs those checks inside the load transaction and records successful per-season provenance in `analytics.etl_season_loads`.
+
+Once the warehouse is loaded, apply `sql/views.sql` and run the examples in the [SQL analytics guide](sql_analytics.md).
