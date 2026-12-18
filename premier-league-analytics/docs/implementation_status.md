@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0–9 are `COMPLETED`. Stage 10 is `AWAITING_VALIDATION` with the manual local commit verified and GitHub Pages disabled remotely. Stage 11 is `AWAITING_VALIDATION` with the Power BI project generated and statically checked. Its manual commit and Windows review are pending.
+Updated 2026-12-18 (America/Montevideo). Stages 0–10 are `COMPLETED`. The GitHub Pages deployment and public browser checks passed. Stage 11 is `AWAITING_VALIDATION` with the Power BI project committed and statically checked. The Windows review is pending.
 
 ## Stage 0 audit
 
@@ -63,11 +63,11 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | 7 — Business Analysis | COMPLETED | 13 requirements, 23 KPIs, 14 acceptance scenarios, verified dictionary and manual commit. |
 | 8 — Dashboard Data Export | COMPLETED | Versioned JSON and six CSVs match SQL. Manual commit verified. |
 | 9 — Interactive Web Dashboard | COMPLETED | Five sections and browser acceptance tests passed locally. Manual commit verified. |
-| 10 — CI/CD and GitHub Pages | AWAITING_VALIDATION | Workflows and complete artifact tested locally. Manual commit verified. Hosted checks and owner-approved Pages publication remain pending. |
-| 11 — Power BI Project | AWAITING_VALIDATION | PBIP, five PBIR pages, TMDL, M and DAX delivered. Schema and KPI input checks passed. Manual commit, Desktop refresh, DAX and visual review pending. |
+| 10 — CI/CD and GitHub Pages | COMPLETED | Manual commit verified. Hosted CI, owner-approved Pages deployment and public browser validation passed. |
+| 11 — Power BI Project | AWAITING_VALIDATION | PBIP, five PBIR pages, TMDL, M and DAX committed. Schema and KPI input checks passed. Desktop refresh, DAX and visual review are pending. |
 | 12 — Final QA and Portfolio Documentation | NOT_STARTED | Reproduction, security, performance, cross-surface KPI and delivery checks with unresolved items recorded. |
 
-Power BI has seven generated CSVs and a versioned report project. The web application and deployment artifact are verified locally. Live deployment is pending.
+Power BI has seven generated CSVs and a versioned report project. The web application and deployment artifact passed local and public validation.
 
 ## Stage 1 foundation
 
@@ -210,7 +210,7 @@ Power BI has seven generated CSVs and a versioned report project. The web applic
 
 - Created the Git-root workflows `../.github/workflows/ci.yml` and `../.github/workflows/data-pipeline.yml` with approved workspace-boundary access. Added `src/export/pages.py`, `scripts/ci_smoke_data.py`, `tests/test_pages.py`, `tests/web/pages.browser.test.mjs` and [the deployment runbook](deployment.md). Updated the web guide, learning log, technical decisions and this ledger. Existing owner changes are outside the stage.
 - CI runs without OpenFootball for its tests and uses ephemeral PostgreSQL plus a browser smoke check. The deployment workflow starts with the audited historical revision, replays any previous public active-season revision and verifies the candidate before packaging. The artifact allowlist contains exactly the static application, active manifest and referenced season files. GitHub workflow actions use full commit pins. Publication requires an explicitly enabled public default branch, a prepared GitHub Pages environment, and an initial manual approval. See [deployment decisions](deployment.md).
-- Local baseline coverage is three complete historical seasons and partial 2026/27 with 50 scored fixtures through 2026-09-20. The isolated PostgreSQL service was stopped after tests. Hosted Actions on Ubuntu, the first public Pages deployment and its URL/interaction checks are pending.
+- Local baseline coverage is three complete historical seasons and partial 2026/27 with 50 scored fixtures through 2026-09-20. The isolated PostgreSQL service was stopped after tests. Hosted verification is documented below.
 
 | Stage 10 verification | Result |
 | --- | --- |
@@ -233,7 +233,7 @@ Power BI has seven generated CSVs and a versioned report project. The web applic
 
 ## Public validation handoff
 
-- The owner confirmed the Stage 10 manual commit `fa966b8f0d20fbd53c587608a4407583260d0541` on `feature/initial-espn-script`. Its 11 intended files and Git whitespace check passed locally.
-- Unauthenticated GitHub verification on 2026-12-18 returned a public repository, default branch `main`, remote head `d24b25dce1723ff560476888e7c505b8ad9132b8`, `has_pages: false` and zero visible workflows. Both workflow files on remote `main`, the feature branch lookup, the expected Pages URL and its manifest returned HTTP 404. [Repository metadata](https://api.github.com/repos/frank0ch0a/DataAnalystProjects)
-- The owner needs to integrate the manually pushed changes into `main` and enable GitHub Pages with explicit publication approval, then launch the initial deployment. Once a deployment reports a URL, verify its manifest, five sections, filters, CSV and empty and error states in a signed-out browser. [Deployment runbook](deployment.md)
-- Stage 11 awaits the manual commit. Stage 12 has not begun.
+- Verified the owner's local Stage 10 commit `fa966b8f0d20fbd53c587608a4407583260d0541` and Stage 11 commit `e6d030d204893aaa1071d5de17fe371ebf0c4279`. The owner integrated the changes into `main` at `1a7dec38eb6fa35ca68b8aec88c7167555aa108b`, enabled GitHub Actions as the Pages source and dispatched the first publication. [Hosted CI](https://github.com/frank0ch0a/DataAnalystProjects/actions/runs/50380200347) · [Deployment run](https://github.com/frank0ch0a/DataAnalystProjects/actions/runs/50381520244)
+- Public HTML and manifest returned HTTP 200. All four season payloads matched their manifest SHA-256 digests. Release `e24f8bddf43476cdc3339bc7986540ae5083686b313f65256f82b090952d97a2` retains 380 scores for each historical season and 50 of 380 for 2026/27, through 2026-09-20. [Public dashboard](https://frank0ch0a.github.io/DataAnalystProjects/)
+- Two browser scenarios passed in a signed-out Chromium context against the public site. They exercised all five sections, filters, sorting, CSV, mobile layout and keyboard navigation. The tests used simulated failures to confirm the empty, data-error, retry and chart-library fallback behavior.
+- Stage 11 awaits Windows validation. Stage 12 has not begun.

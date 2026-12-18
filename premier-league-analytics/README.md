@@ -4,6 +4,8 @@ Premier League Analytics turns English Premier League fixtures and full-time res
 
 The reports answer five questions. How did the league finish? How did a club's form change? How did home and away performance differ? How did seasons compare? How did two clubs perform against each other?
 
+[Open the live dashboard](https://frank0ch0a.github.io/DataAnalystProjects/)
+
 ```mermaid
 flowchart LR
     OpenFootball --> Python[Python ingestion and validation]
@@ -26,6 +28,6 @@ flowchart LR
 - [Architecture](docs/architecture.md), [warehouse dictionary](docs/data_dictionary.md) and [SQL analytics](docs/sql_analytics.md).
 - [Business requirements, KPI definitions and acceptance cases](docs/business_requirements.md).
 - [Source and license](docs/api_reference.md). The reports use OpenFootball's CC0 release and calculated sporting standings. Unscored fixtures contribute to coverage.
-- [Deployment runbook](docs/deployment.md) and [implementation status](docs/implementation_status.md). Public Pages and the Windows report refresh and visual review are pending.
+- [Deployment runbook](docs/deployment.md) and [implementation status](docs/implementation_status.md). The web dashboard passed public verification. The Power BI refresh and visual review in Windows are pending.
 
 Built by Francisco Ochoa.
