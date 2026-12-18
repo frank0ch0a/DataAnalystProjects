@@ -14,7 +14,9 @@ python -m src.pipeline --transform-only --season 2025-26
 python -m src.pipeline --load-only --bundle 'path/to/processed/bundle'
 ```
 
-The default run extracts or reuses the pinned local OpenFootball captures, transforms the selected seasons, and loads PostgreSQL. Repeat `--season` to select multiple seasons. With `--offline`, the full pipeline reads raw snapshots from disk, and PostgreSQL still needs to be available. `--transform-only` prints the processed bundle directory for a later `--load-only` run. Extract and transform modes can run without database credentials.
+The default run extracts or reuses the pinned local OpenFootball captures, transforms the selected seasons, loads PostgreSQL, and exports all committed seasons. Repeat `--season` to select multiple seasons to load. With `--offline`, the full pipeline reads raw snapshots from disk, and PostgreSQL still needs to be available. `--transform-only` prints a processed bundle directory for a later `--load-only` run. Extract and transform modes can run without database credentials.
+
+Run `python -m src.pipeline --export-only` to regenerate both dashboard datasets from the last committed warehouse snapshot. See the [export contract](dashboard_exports.md) for file locations, season selection and manifest behavior.
 
 For updates, select the audited upstream commit with `--revision <full-sha>` and specify the seasons to refresh. `--refresh` redownloads the selected revision and keeps its source identity. Review coverage before changing revisions. The source revision is not an ordering signal. Two different revisions with full scores for the same fixture may contain corrections, and the explicitly selected bundle supplies the accepted values.
 
@@ -34,4 +36,4 @@ For a dedicated PostgreSQL test database initialized with the project schema, ex
 PLA_TEST_POSTGRES=1 python -m pytest
 ```
 
-The integration test rolls back its own synthetic season and verifies first load, zero-change reload, incremental score availability, failed consistency checks and preservation of previous results. The default test run skips PostgreSQL checks when the opt-in variable is absent. Export generation is scheduled for Stage 8.
+The integration tests roll back their synthetic seasons and verify first load, zero-change reload, incremental score availability, failed consistency checks, preservation of previous results, and dashboard data parity. The default test run skips PostgreSQL checks when the opt-in variable is absent.

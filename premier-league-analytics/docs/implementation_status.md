@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0–6 are `COMPLETED`. Git verified the Stage 6 manual commit `7af59c9bf5484fd2338045fa7c0da64ca96eba9d` (`feat: add SQL analytics views and KPI validation`). Stage 6 is the latest verified commit. Stage 7 is `READY_FOR_MANUAL_COMMIT`.
+Updated 2026-12-18 (America/Montevideo). Stages 0–7 are `COMPLETED`. Git verified the Stage 7 manual commit `7e508c9cfb18f9a8d472779b59dc835c0f487ade` (`docs: document business requirements and analytical KPIs`). Stage 7 is the latest verified commit. Stage 8 is `READY_FOR_MANUAL_COMMIT`.
 
 ## Stage 0 audit
 
@@ -60,14 +60,14 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | 4 — PostgreSQL Infrastructure | COMPLETED | PostgreSQL 16.16, tested schema, keys and CSV contract. Manual commit verified. |
 | 5 — ETL Loading | COMPLETED | Psycopg load, verified repeatability, rollback, provenance and manual commit. |
 | 6 — SQL Analytics | COMPLETED | Nine views, query pack, synthetic edge cases, reconciliation to four seasons and verified manual commit. |
-| 7 — Business Analysis | READY_FOR_MANUAL_COMMIT | 13 requirements, seven rules, 23 KPIs, 14 acceptance scenarios, traceability and a verified warehouse dictionary. |
-| 8 — Dashboard Data Export | NOT_STARTED | Validated, versioned JSON and CSV contracts with coverage and refresh metadata. |
+| 7 — Business Analysis | COMPLETED | 13 requirements, 23 KPIs, 14 acceptance scenarios, verified dictionary and manual commit. |
+| 8 — Dashboard Data Export | READY_FOR_MANUAL_COMMIT | Validated JSON and six Power BI CSVs share a release ID, covered four seasons, and matched SQL totals and a filtered KPI case. |
 | 9 — Interactive Web Dashboard | NOT_STARTED | Five sections with tested filters, KPI, downloads, responsive and failure states. |
 | 10 — CI/CD and GitHub Pages | NOT_STARTED | Rebuild from a fresh service, publish approved artifacts after authorization and verify the public URL. |
 | 11 — Power BI Project | NOT_STARTED | PBIP, PBIR, TMDL, M and DAX delivered with schema and KPI evidence. Record Windows validation or documented fallback. |
 | 12 — Final QA and Portfolio Documentation | NOT_STARTED | Reproduction, security, performance, cross-surface KPI and delivery checks with unresolved items recorded. |
 
-Power BI CSV, Power Query, TMDL, PBIR, PBIP, static validation and Desktop verification are pending. Web deployment has not started, and there is no verified URL.
+Power BI CSV export is verified. Power Query, TMDL, PBIR, PBIP, report-level static validation and Desktop verification are pending. The web data export is verified locally. Web deployment has not started, and there is no verified URL.
 
 ## Stage 1 foundation
 
@@ -177,8 +177,23 @@ Power BI CSV, Power Query, TMDL, PBIR, PBIP, static validation and Desktop verif
 | `PLA_TEST_POSTGRES=1 python -B -m pytest -p no:cacheprovider` | 39 passed, including the existing analytical and rollback tests. The test container was stopped and its volume retained. |
 | Scoped `git diff --check` and documentation whitespace check | Passed. |
 
+## Stage 8 dashboard data export
+
+- Created `src/export/__init__.py`, `src/export/dashboard_exporter.py`, `tests/test_dashboard_exporter.py`, `tests/integration/test_dashboard_exports.py` and `docs/dashboard_exports.md`. Updated `src/pipeline.py`, `.env.example`, `.gitignore`, `docs/pipeline.md`, `docs/data_dictionary.md`, `docs/technical_decisions.md`, `docs/learning_log.md` and this ledger. Existing owner script edits are outside the stage.
+- The new `--export-only` mode reads a repeatable, read-only PostgreSQL snapshot and validates the warehouse first. The full ETL exports all committed seasons after loading. Each consumer uses an active manifest with immutable payload paths, content digests, coverage and separate score/load freshness. Web JSON packages fixtures and standings by season, with no application or deployment changes. Power BI CSV has dimensions, fixture and team facts and season provenance. See [the export contract](dashboard_exports.md) for types, filters and paths.
+- The default local export covered four seasons using release `38175d3472479d3e3ed89c39ca6c09c0027d08be2f36c38bd63475ee42cd0131`. It contains 466,965 bytes of season JSON and 676,277 bytes of Power BI CSV data, excluding their manifests. In 2026/27, the reference remains partial, with 50 of 380 fixtures scored through 2026-09-20. Generated data is ignored by Git. Only the active web release is intended for an approved site artifact.
+
+| Stage 8 verification | Result |
+| --- | --- |
+| `git log -4`, `git show --format= --name-status HEAD`, `git show --format= --check HEAD` | Verified the Stage 7 manual commit with the five expected files and no whitespace errors. |
+| `python -B -m src.pipeline --export-only` and `python -B -m src.pipeline --offline` | Both generated the same shared release. An unchanged ETL load reported zero fact and dimension changes. |
+| `--export-only --season 2025` with temporary `PLA_WEB_DATA_DIR` and `PLA_POWERBI_DATA_DIR` | Both manifests contained only 2025/26 and the default four-season release was preserved. |
+| Python digest and KPI verification against PostgreSQL | Verified all payload checksums, 1,520 fixture rows and 2,380 team appearances. Each season matched SQL for played matches and goals. A filtered Arsenal home case through 2025-12-31 matched at 10 scored matches and 28 points, with SQL, JSON and CSV agreeing. |
+| `PLA_TEST_POSTGRES=1 python -B -m pytest -p no:cacheprovider` | 42 passed, including the synthetic export parity scenario. The isolated container stopped after testing and its volume remained available. |
+| `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .`, scoped `git diff --check` | Passed. |
+
 ## Handoff
 
-- The Stage 7 commit is unconfirmed. From the project directory, use `git add -- docs/business_requirements.md docs/data_dictionary.md docs/technical_decisions.md docs/learning_log.md docs/implementation_status.md`.
-- Suggested manual commit message: `docs: document business requirements and analytical KPIs`.
-- After owner confirmation, verify the commit. Begin Stage 8 with versioned export contracts for static web data and dimensional Power BI CSVs, including coverage, source revision and equivalent-filter reference KPI checks.
+- The Stage 8 commit is unconfirmed. From the project directory, use `git add -- .env.example .gitignore src/export/__init__.py src/export/dashboard_exporter.py src/pipeline.py tests/test_dashboard_exporter.py tests/integration/test_dashboard_exports.py docs/dashboard_exports.md docs/pipeline.md docs/data_dictionary.md docs/technical_decisions.md docs/learning_log.md docs/implementation_status.md`.
+- Suggested manual commit message: `feat: export versioned web and Power BI dashboard data`.
+- After owner confirmation, verify the commit. Start Stage 9 by building the static dashboard against `dashboards/web/data/manifest.json` and testing KPI and filter parity, empty states and CSV downloads before deployment.

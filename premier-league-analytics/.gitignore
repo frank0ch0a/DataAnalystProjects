@@ -13,3 +13,5 @@ __pycache__/
 /data/raw/
 /data/processed/
 /backups/
+/dashboards/web/data/
+/dashboards/powerbi/data/

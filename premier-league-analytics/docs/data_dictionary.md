@@ -106,4 +106,4 @@ The [view contract and reference results](sql_analytics.md) document all nine SQ
 | Historical changes | Whole-number differences for points, numeric rate differences for win rate and points per match. Nullable for incomplete or non-consecutive seasons. |
 | Result and freshness labels | W/D/L is a scored-team result code. Fixture result availability and the latest scored date differ from successful warehouse load time. |
 
-The data dictionary for external JSON and Power BI CSV exports will be versioned with Stage 8. Report relationships, Power Query types and DAX measures remain Stage 11 deliverables.
+The [versioned export contract](dashboard_exports.md) defines the external JSON and Power BI CSV datasets. Report relationships, Power Query and DAX measures remain Stage 11 deliverables.

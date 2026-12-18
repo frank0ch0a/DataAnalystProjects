@@ -10,5 +10,6 @@ This log records concepts applied by the project and links to implementation evi
 | 4–5 | Fixture versus team grain, constraints, COPY staging, transactional UPSERT and rollback. | [DDL](../sql/schema.sql), [loader](../src/load/postgres.py) and [ETL runbook](pipeline.md). |
 | 6 | Grouped aggregation versus window functions, ranking ties, explicit rolling frames and comparable season deltas. | [SQL examples](../sql/queries.sql), [views](../sql/views.sql) and [analytics guide](sql_analytics.md). |
 | 7 | Stakeholder requirements, denominator and filter definitions, data dictionary, traceability and evidence status. | [Business requirements](business_requirements.md) and [data dictionary](data_dictionary.md). |
+| 8 | Read-only export snapshots, separate fixture/team grains across consumers, versioned manifests, and parity under identical filters. | [Exporter](../src/export/dashboard_exporter.py) and [export contract](dashboard_exports.md). |
 
 For a portfolio walkthrough, follow one scored fixture from its source record through the two team perspectives, then explain the denominator used by a league KPI. Compare the 11-point cumulative result and eight-point recent-form result in AC-04. The [traceability matrix](business_requirements.md#traceability) identifies the future Power BI measures and the cases still awaiting presentation-layer verification.

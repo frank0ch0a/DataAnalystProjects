@@ -8,6 +8,7 @@ from pathlib import Path
 from psycopg import Error as DatabaseError
 
 from src.config import Settings
+from src.export.dashboard_exporter import ExportPaths, export_dashboards
 from src.extract.openfootball import (
     DEFAULT_REVISION,
     DEFAULT_SEASONS,
@@ -33,6 +34,11 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--extract-only", action="store_true")
     mode.add_argument("--transform-only", action="store_true")
     mode.add_argument("--load-only", action="store_true")
+    mode.add_argument(
+        "--export-only",
+        action="store_true",
+        help="Export dashboard data from PostgreSQL",
+    )
     parser.add_argument(
         "--bundle", type=Path, help="Existing CSV bundle for --load-only"
     )
@@ -58,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
         args.season or args.revision or args.refresh or args.offline
     ):
         parser.error("--load-only takes its revision and seasons from the bundle")
+    if args.export_only and (args.revision or args.refresh or args.offline):
+        parser.error("--export-only uses the committed source revisions in PostgreSQL")
     if (args.extract_only and args.offline) or (
         args.transform_only and (args.refresh or args.offline)
     ):
@@ -76,14 +84,21 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         database = DatabaseSettings.from_env()
+        if args.export_only:
+            with database.connect() as connection:
+                export_dashboards(connection, ExportPaths.from_env(), args.season)
+            return 0
         if args.load_only:
             bundle = args.bundle
         else:
+            export_paths = ExportPaths.from_env()
             if not args.offline:
                 extract_batch(settings.raw_dir, seasons, revision, refresh=args.refresh)
             bundle = build_dataset(settings, revision, seasons)
         with database.connect() as connection:
             load_bundle(connection, bundle)
+            if not args.load_only:
+                export_dashboards(connection, export_paths)
     except (DatabaseError, ExtractionError, OSError, ValueError) as exc:
         LOGGER.error("ETL failed: %s", exc)
         return 1
