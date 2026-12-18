@@ -1,0 +1,22 @@
+name: premier-league-analytics
+
+services:
+  postgres:
+    image: postgres:16.16-bookworm
+    environment:
+      POSTGRES_DB: ${PLA_DB_NAME:-premier_league_analytics}
+      POSTGRES_USER: ${PLA_DB_USER:-pla_local}
+      POSTGRES_PASSWORD: ${PLA_DB_PASSWORD:?Set PLA_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${PLA_DB_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  postgres_data:

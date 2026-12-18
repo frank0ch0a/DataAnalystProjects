@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0–2 are `COMPLETED` and their manual commits are confirmed. Git verified `6af0b4ed87892d33604cdf533b2998193e26816c` (Stage 0), `20122f87fd1089167fa99c5b8a93b1609df88a23` (Stage 1) and `202f70bb76a33ed024f27faefa8a48f86ecc9921` (Stage 2, `feat: extract Premier League data from OpenFootball`). Stage 2 is the latest verified commit. Stage 3 is `READY_FOR_MANUAL_COMMIT`.
+Updated 2026-12-18 (America/Montevideo). Stages 0–3 are `COMPLETED` and their manual commits are confirmed. Git verified `6af0b4ed87892d33604cdf533b2998193e26816c` (Stage 0), `20122f87fd1089167fa99c5b8a93b1609df88a23` (Stage 1), `202f70bb76a33ed024f27faefa8a48f86ecc9921` (Stage 2) and `c3a582e610ed0f511cb9dd95cd0b4e09790ae92f` (Stage 3, `feat: implement OpenFootball transformation and quality validation`). Stage 3 is the latest verified commit. Stage 4 is `READY_FOR_MANUAL_COMMIT`.
 
 ## Stage 0 audit
 
@@ -56,8 +56,8 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | 0 — Repository Audit | COMPLETED | Audit and ledger committed manually and verified. Open data and infrastructure questions remain documented. |
 | 1 — Project Foundation | COMPLETED | Clean install on Python 3.15.2, four tests, Git exclusions and lint and format checks. Manual commit verified. |
 | 2 — OpenFootball Data Extraction | COMPLETED | Four source files verified and saved, three complete result seasons and one partial season, cache replay and offline tests passed. Manual commit verified. |
-| 3 — Data Transformation and Quality | READY_FOR_MANUAL_COMMIT | Five typed CSV schemas and reproducible bundle, coverage manifest, tests for invalid, missing and duplicate inputs. |
-| 4 — PostgreSQL Infrastructure | NOT_STARTED | PostgreSQL runs locally with tested schema, indexes, keys and constraints. |
+| 3 — Data Transformation and Quality | COMPLETED | Five typed CSV schemas, reproducible bundle and manifest, quality tests and verified manual commit. |
+| 4 — PostgreSQL Infrastructure | READY_FOR_MANUAL_COMMIT | PostgreSQL 16.16 healthy in an isolated Compose project, tested schema, indexes, keys, constraints and verified CSV contract. |
 | 5 — ETL Loading | NOT_STARTED | CLI and transactional batch load verified by consecutive idempotent runs. |
 | 6 — SQL Analytics | NOT_STARTED | SQL views validated against business formulas and expected results. |
 | 7 — Business Analysis | NOT_STARTED | Requirements, rules, KPI definitions, data dictionary, traceability and acceptance scenarios. |
@@ -116,8 +116,24 @@ Power BI CSV, Power Query, TMDL, PBIR, PBIP, static validation and Desktop verif
 | `python -B -m pytest -p no:cacheprovider` | 33 tests passed, including 11 Stage 3 cases. |
 | `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .`, `python -m pip check` | Passed on Python 3.15.2. |
 
+## Stage 4 PostgreSQL infrastructure
+
+- Created `docker-compose.yml`, `sql/schema.sql`, `sql/indexes.sql`, `sql/validation.sql`, `tests/integration/schema_smoke.sql` and `docs/postgresql.md`. Updated `.env.example`, `.gitignore`, `docs/setup.md` and this ledger. The owner's unstaged ESPN prototype changes remain outside this stage.
+- Used the official PostgreSQL 16.16 Bookworm image. Compose binds to loopback, accepts local environment configuration, and uses a named persistent volume. The default database is `premier_league_analytics`, host port `55432`. The test instance used a separate Compose project and port `55439` with temporary local configuration. Docker socket access needed approval. The test service was stopped after verification and its volume retained.
+- The `analytics` schema contains the three dimensions, one fixture row per match and one fact row per scored team appearance. Native UUID, date and time types match the CSV contract. Keys and row checks enforce participation, known scores and points. A fixture context foreign key cascades reschedule dates. A separate validation query audits cross-row invariants for the future loader transaction. Decisions and local setup are in [PostgreSQL setup](postgresql.md).
+- Data coverage stays at four seasons with 1,520 fixtures, 1,190 scored and 330 unscored. The CSV test was rolled back. DBeaver, native PostgreSQL, Power BI Desktop and backup restore steps are documented and were not exercised. Python authentication and loading, Power BI deliverables and web deployment are still pending. Production data loading belongs to Stage 5.
+
+| Stage 4 verification | Result |
+| --- | --- |
+| `git log -4`, `git show --format= --name-status HEAD`, `git show --format= --check HEAD` | Stage 3 manual commit has the eight expected files and no whitespace errors. |
+| `docker info --format '{{.ServerVersion}}'`, `docker compose ... config --quiet`, `docker compose ... up -d --wait`, `docker compose ... ps` | Docker Engine 29.9.3 reachable with approval, Compose configuration valid, test container healthy. PostgreSQL reported version 16.16. A host TCP probe reached the published port. |
+| `psql -X -v ON_ERROR_STOP=1` with `sql/schema.sql`, `sql/indexes.sql`, `tests/integration/schema_smoke.sql`, and `sql/validation.sql` | Applied the schema and indexes twice. Seven targeted constraint rejections, fixture-date cascade and index-presence assertion passed. Synthetic transaction rolled back. |
+| `psql COPY FROM STDIN WITH (FORMAT CSV, HEADER MATCH)` for the five Stage 3 CSVs | 27 clubs, 1,389 dates, 4 seasons, 1,520 fixtures and 2,380 team rows loaded in one test transaction. Zero audit violations, then rollback verified. |
+| `pg_dump --schema-only`, `docker compose ... stop`, restart with `up -d --wait` and query `to_regclass` | Dump contained five tables. The schema persisted across the restart with zero retained test rows. Final container state stopped. |
+| `python -B -m pytest -p no:cacheprovider`, `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .` | 33 Python tests passed, lint and formatting passed. |
+
 ## Handoff
 
-- The Stage 3 commit is unconfirmed. From the project directory, use `git add -- src/extract/openfootball.py src/transform/__init__.py src/transform/__main__.py src/transform/openfootball.py tests/test_transform.py docs/data_quality.md docs/setup.md docs/implementation_status.md`.
-- Suggested manual commit message: `feat: implement OpenFootball transformation and quality validation`.
-- After the owner confirms the commit, verify it. Start Stage 4 by checking Docker server access and defining PostgreSQL dimensions, fixture and team-match keys and constraints from the verified CSV contract.
+- The Stage 4 commit is unconfirmed. From the project directory, use `git add -- .env.example .gitignore docker-compose.yml sql/schema.sql sql/indexes.sql sql/validation.sql tests/integration/schema_smoke.sql docs/postgresql.md docs/setup.md docs/implementation_status.md`.
+- Suggested manual commit message: `feat: add PostgreSQL infrastructure and dimensional model`.
+- After the owner confirms the commit, verify it. Start Stage 5 by implementing Psycopg connection settings, a loader for manifest-verified bundles and a transactional quality check. Verify a repeated load against PostgreSQL before closing Stage 5.
