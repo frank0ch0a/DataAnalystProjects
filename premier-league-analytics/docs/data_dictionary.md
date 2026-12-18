@@ -4,6 +4,20 @@ The tables and views use the PostgreSQL schema `analytics`. The source is the ow
 
 The [data-quality guide](data_quality.md) defines the CSV wire format. UUIDs travel as canonical text, dates as ISO dates, booleans as lowercase text and nulls as empty cells in the warehouse-input CSVs. The date and time columns carry the source calendar date and a wall-clock time without an offset.
 
+## Power BI extensions
+
+| Table or column | Model type and grain | Use |
+| --- | --- | --- |
+| `dim_opponent` | Copy of `dim_teams`, one row per club. Text keys. | Filters `fact_team_matches.opponent_team_id` independently of the reporting club. |
+| `dim_venue` | One row per home/away role. Boolean `is_home` key and text `venue`. | Filters team appearances by venue. |
+| `team_season_standings` | One row per season and participating club. Text keys, whole-number counts and rank, Boolean completeness. | Shared `v_league_standings` snapshot for ranking and comparable seasons. Empty rank when no scores are available. |
+| `fact_fixtures.home_team`, `fact_fixtures.away_team` | Calculated text labels, one pair per scheduled match. | Display the two club names in fixture visuals without adding competing relationship paths. |
+| `fact_fixtures.fixture_goals` | Calculated whole number per scheduled fixture. | Home plus away goals when scored. Blank when the score is unavailable. |
+| `fixture_order` | Calculated text key in fixture and appearance tables. | Sort by calendar ID, normalized local kickoff with missing times last, and fixture ID. |
+| `dim_date.Calendar` | Year, Quarter, Month, Date hierarchy. | Use the shared continuous calendar and sort names by ordinal. |
+
+`dim_date.full_date` is the calendar date column. Warehouse UUIDs travel as text keys, kickoff time is standardized as `HH:mm:ss`, and `loaded_at` is normalized to UTC before entering the model. See the [Power BI guide](../dashboards/powerbi/README.md) for the DAX denominator and missing-data rules.
+
 ## dim_teams
 
 One row per normalized club identity. Loaded from `dim_teams.csv`.

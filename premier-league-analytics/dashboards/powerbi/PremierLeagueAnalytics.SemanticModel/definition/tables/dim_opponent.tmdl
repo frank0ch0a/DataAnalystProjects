@@ -1,0 +1,24 @@
+/// Independent role of dim_teams for the opponent in one team appearance.
+table dim_opponent
+	lineageTag: be210b64-b7a5-5d3f-9477-2661fbdff2de
+
+	/// Warehouse team identifier for the opposing club.
+	column team_id
+		dataType: string
+		lineageTag: 99f98b5f-f3c7-5dd9-88fb-e40a5509c722
+		summarizeBy: none
+		sourceColumn: team_id
+		isHidden
+		isKey
+
+	/// Opposing club display name.
+	column team_name
+		dataType: string
+		lineageTag: 940ef6db-9baf-5467-ad7b-6d1df426cdd4
+		summarizeBy: none
+		sourceColumn: team_name
+
+	partition dim_opponent = m
+		mode: import
+		source =
+			dim_teams

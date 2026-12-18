@@ -1,0 +1,99 @@
+/// One day in the continuous calendar spanning the available fixtures.
+table dim_date
+	lineageTag: bdac4646-f6e0-54c8-bba5-81e58327c965
+	dataCategory: Time
+
+	/// Calendar key in YYYYMMDD format.
+	column date_id
+		dataType: int64
+		lineageTag: 95255240-694c-5349-8497-79e4b0bbc247
+		summarizeBy: none
+		sourceColumn: date_id
+		isHidden
+
+	/// Unique calendar date used by the date slicer and trend axes.
+	column full_date
+		dataType: dateTime
+		lineageTag: fb87e512-fcb4-518a-bc23-83c59185f09a
+		summarizeBy: none
+		sourceColumn: full_date
+		isKey
+		formatString: yyyy-MM-dd
+
+	/// Day of month.
+	column day
+		dataType: int64
+		lineageTag: b5d3b635-6968-5ab8-8d44-f2fe855b085a
+		summarizeBy: none
+		sourceColumn: day
+		isHidden
+
+	/// Month number from January to December.
+	column month
+		dataType: int64
+		lineageTag: f2f998d7-e8b5-5233-a3d2-b4cc28551c96
+		summarizeBy: none
+		sourceColumn: month
+		isHidden
+
+	/// English month label ordered by month number.
+	column month_name
+		dataType: string
+		lineageTag: b73e3a8c-204b-55af-be46-7d92da849c07
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+	/// Calendar quarter number.
+	column quarter
+		dataType: int64
+		lineageTag: b9ce48e8-adce-56ec-a313-80ed53a4f009
+		summarizeBy: none
+		sourceColumn: quarter
+
+	/// Calendar year.
+	column year
+		dataType: int64
+		lineageTag: f9e79f56-ec85-580f-a934-a64a28280f60
+		summarizeBy: none
+		sourceColumn: year
+
+	/// ISO weekday number with Monday first.
+	column day_of_week
+		dataType: int64
+		lineageTag: 5cd4c6f5-7fc5-58cc-9c59-404843a0b427
+		summarizeBy: none
+		sourceColumn: day_of_week
+		isHidden
+
+	/// English weekday label ordered by ISO weekday number.
+	column day_name
+		dataType: string
+		lineageTag: 1ed6545b-6fb8-5de5-b9ed-d26627dcc84d
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: day_of_week
+
+	hierarchy Calendar
+		lineageTag: 6376fdca-bb5d-54ee-9db2-6901fba11e20
+
+		level Year
+			column: year
+			lineageTag: 920ce086-70b7-56e9-898d-189e56f83010
+
+		level Quarter
+			column: quarter
+			lineageTag: 9c2d8b56-8c9e-5b30-ad47-1598a829f853
+
+		level Month
+			column: month_name
+			lineageTag: 19458b51-3031-5c3a-9297-3c1bea5bc283
+
+		level Date
+			column: full_date
+			lineageTag: f92dfb64-b822-526a-a7b8-1879a7389651
+
+	partition dim_date = m
+		mode: import
+		source =
+			ReadAnalytics("dim_date", {{"date_id", "int64"}, {"full_date", "date"}, {"day", "int64"}, {"month", "int64"}, {"month_name", "string"}, {"quarter", "int64"}, {"year", "int64"}, {"day_of_week", "int64"}, {"day_name", "string"}})

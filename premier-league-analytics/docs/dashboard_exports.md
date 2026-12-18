@@ -42,11 +42,12 @@ The Power BI manifest adds `files`, keyed by filename, with `path` and `sha256` 
 | `fact_team_matches.csv` | One scored match and team. Relate the primary club, date and season. Use a separate opponent role or explicit filter relationship. |
 | `fact_fixtures.csv` | One fixture per `match_id`. Includes unscored fixtures and supports league aggregates and coverage. |
 | `etl_season_loads.csv` | One provenance row per selected season, related by `season_id`. |
+| `team_season_standings.csv` | One club per season from `v_league_standings`. Includes full-snapshot points, goals, rank and season completeness. |
 
-The files use UTF-8, a header row, ISO dates, timezone-free source kickoff times, lowercase Boolean strings and empty CSV fields for nulls. Import UUIDs and season IDs as text, counts and scores as whole numbers, kickoff as time and `loaded_at` as a UTC date/time value. The [warehouse dictionary](data_dictionary.md) defines the columns and constraints.
+The files use UTF-8, a header row, ISO dates, timezone-free source kickoff times, lowercase Boolean strings and empty CSV fields for nulls. The Power BI model imports UUIDs and season IDs as text, counts and scores as whole numbers, kickoff as normalized `HH:mm:ss` text for chronological order and `loaded_at` as a UTC date/time value. The [warehouse dictionary](data_dictionary.md) defines the columns and constraints.
 
 ## Parity evidence
 
 For each of the four audited seasons, the JSON and Power BI CSV match counts and goals matched SQL. The same filtered comparison for Arsenal home fixtures in 2025/26 through 2025-12-31 returned 10 scored matches and 28 points from SQL, the JSON rows and the CSV team-appearance rows. The fixture-to-team relationship was also checked on a synthetic export with one unknown score. The 2026/27 manifest identifies 50 scores and 330 fixtures without a score, with the latest result dated 2026-09-20.
 
-This verifies inputs and metric recomputation. The browser interactions, DAX measures, Power Query refresh and Power BI Desktop validation take place in their respective stages.
+Stage 11 also verified every exported standings row against its web counterpart across the four seasons. Power Query and DAX are defined in the [Power BI project](../dashboards/powerbi/README.md). The Desktop refresh and DAX comparison remain pending.

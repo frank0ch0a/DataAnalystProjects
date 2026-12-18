@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "PremierLeagueAnalytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "273876b2-894f-472e-8009-3f3bc99036dc"
+  }
+}

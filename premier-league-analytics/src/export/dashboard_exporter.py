@@ -72,6 +72,12 @@ PBI_QUERIES = {
                latest_scored_date, results_complete::text AS results_complete, loaded_at
         FROM analytics.etl_season_loads WHERE season_id = ANY(%s) ORDER BY season_id
     """,
+    "team_season_standings.csv": """
+        SELECT season_id, team_id, matches_played, points, goals_for, goals_against,
+               goal_difference, league_position, results_complete::text AS results_complete
+        FROM analytics.v_league_standings WHERE season_id = ANY(%s)
+        ORDER BY season_id, team_id
+    """,
 }
 
 

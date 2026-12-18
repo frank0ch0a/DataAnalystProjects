@@ -16,7 +16,7 @@ The portfolio succeeds when an analyst can answer a league, club, venue, histori
 
 ## Release scope
 
-The first release covers team fixtures and full-time results for 2023/24, 2024/25, 2025/26 and the available part of 2026/27. It includes League Overview, Team Performance, Home vs Away, Historical Analysis and Head-to-Head on the web and in the planned Power BI report. The public site uses static files. The report has an offline CSV path and a documented PostgreSQL alternative.
+The first release covers team fixtures and full-time results for 2023/24, 2024/25, 2025/26 and the available part of 2026/27. It includes League Overview, Team Performance, Home vs Away, Historical Analysis and Head-to-Head on the web and in the Power BI project. The web report uses static files. The Power BI project supports a CSV connection and a PostgreSQL alternative. [Power BI project](../dashboards/powerbi/README.md)
 
 Player metrics, protected media, live updates, forecasts, official standings and administrative points adjustments are outside this release. The source uses names rather than stable club IDs and lacks authoritative fixture statuses for unscored matches. Website publication requires the owner's approval and GitHub Pages access. Verifying the Power BI report requires Windows with a supported Power BI Desktop build.
 
@@ -65,9 +65,9 @@ Player metrics, protected media, live updates, forecasts, official standings and
 
 ## KPI contract
 
-`F` means scored fixture rows and `T` means scored team appearances in the active context. A metric uses the filters defined above for its section. Season-level views are references for their full season context. With narrower filters, aggregate the corresponding fixture or team-appearance rows. DAX measure names below are planned, and SQL evidence covers the implemented layer.
+`F` means scored fixture rows and `T` means scored team appearances in the active context. A metric uses the filters defined above for its section. Season-level views are references for their full season context. With narrower filters, aggregate the corresponding fixture or team-appearance rows. The DAX measures are defined in TMDL and can be compared with SQL in Power BI Desktop. [Validation queries](../dashboards/powerbi/validation.dax)
 
-| KPI | Planned DAX measure | Formula and grain |
+| KPI | DAX measure | Formula and grain |
 | --- | --- | --- |
 | K01 | Total Matches | Count scored `F`, or distinct match IDs in `T` when the filter is a team or opponent. |
 | K02 | Total Team Appearances | Count `T`. Equals twice K01 only with both participants present. |
@@ -95,7 +95,7 @@ Player metrics, protected media, live updates, forecasts, official standings and
 
 ## Traceability
 
-| Requirement | KPI | SQL reference | Planned DAX parity | Visualization | Acceptance |
+| Requirement | KPI | SQL reference | DAX parity case | Visualization | Acceptance |
 | --- | --- | --- | --- | --- | --- |
 | FR-01 | K01, K07, K13, K21 | `v_league_kpis`, `v_league_standings`, `fact_fixtures` | Same KPI IDs | League cards, standings, distribution and recent results | AC-01, AC-02, AC-03 |
 | FR-02 | K02–K12, K18–K20 | `v_team_performance`, `v_team_match_results`, `v_team_match_trends`, `v_team_recent_form` | Same KPI IDs | Team cards, recent-form strip, cumulative line and match table | AC-04, AC-05 |
@@ -104,7 +104,7 @@ Player metrics, protected media, live updates, forecasts, official standings and
 | FR-05 | K01, K03–K05, K07, K08 | `v_head_to_head` | Same KPI IDs with team/opponent roles | H2H cards and history table | AC-08 |
 | FR-06 | Active table metrics | Filtered source view for the active section | Web CSV and row-level report review | Search, sorting, reset and CSV | AC-09 |
 | FR-07 | K23 | `v_league_kpis`, `etl_season_loads` | Same KPI IDs and provenance fields | Coverage note and load timestamp | AC-02, AC-10 |
-| FR-08 | K01–K23 | Applicable views above | CSV and PostgreSQL alternatives | Five planned pages | AC-11 |
+| FR-08 | K01–K23 | Applicable views above | CSV and PostgreSQL alternatives | Five PBIR pages | AC-11 |
 | NFR-01, NFR-02 | Interaction rather than a metric | Published build verification | Desktop validation is separate | Public web and keyboard access | AC-12, AC-13 |
 | NFR-03, NFR-04, NFR-05 | K01, K13 and K23 as cross-surface checks | `v_league_kpis`, `etl_season_loads` | Equivalent typed inputs and measures | Site artifact and freshness label | AC-01, AC-06, AC-11, AC-14 |
 
@@ -122,7 +122,7 @@ Player metrics, protected media, live updates, forecasts, official standings and
 | AC-08 | Select the two clubs in the synthetic two-meeting season and then reverse the selection. | Two meetings in each orientation, with wins/losses and goals for/against mirrored. Selecting the same club twice cannot run a comparison. | SQL directed grain verified. Reverse/duplicate control pending. |
 | AC-09 | Set filters, sort a table, export, then reset. | CSV rows and their order match the visible filtered table, and reset restores the section defaults. | Pending web implementation. |
 | AC-10 | Reprocess the identical bundle and compare provenance and coverage. | Last scored date and unchanged successful load timestamp remain stable. A later refresh can update load time independently of score coverage. | Identical-load SQL behavior verified. Display pending. |
-| AC-11 | In Power BI Desktop, open the project and run AC-01 through AC-08 and AC-10 using the applicable filters, then switch the data connection. | CSV and PostgreSQL produce consistent results. The five pages refresh and navigate correctly. | Pending report and Windows validation. |
+| AC-11 | In Power BI Desktop, open the project and run AC-01 through AC-08 and AC-10 using the applicable filters, then switch the data connection. | CSV and PostgreSQL produce consistent results. The five pages refresh and navigate correctly. | Static report validation passed. Windows refresh, DAX and visual checks are pending. |
 | AC-12 | After approved deployment, open the Pages URL in a signed-out browser. | Five sections load without a local PostgreSQL instance or created account. | Pending deployment approval and verification. |
 | AC-13 | Navigate by keyboard and test desktop and narrow layouts. | Focus remains visible, filters and reset work, status is communicated, and page navigation stays usable. | Pending web implementation. |
 | AC-14 | Inspect the Pages payload and simulate a source or integrity failure during refresh. | Only approved assets and export data are in the artifact. No partial deployment replaces the last valid version. | Source authorization and warehouse rejection tested. Artifact and deployment continuity pending. |

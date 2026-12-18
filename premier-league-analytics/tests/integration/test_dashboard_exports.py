@@ -94,3 +94,20 @@ def test_synthetic_sql_web_and_powerbi_parity(tmp_path: Path):
         "2092-08-02",
         "2092-08-03",
     ]
+
+    standings = csv.DictReader(
+        pbi_files["team_season_standings.csv"].decode().splitlines()
+    )
+    by_team = {row["team_id"]: row for row in standings}
+    for row in web["standings"]:
+        exported = by_team[row["team_id"]]
+        for field in (
+            "league_position",
+            "matches_played",
+            "points",
+            "goals_for",
+            "goals_against",
+            "goal_difference",
+        ):
+            assert int(exported[field]) == row[field]
+        assert exported["results_complete"] == "false"

@@ -1,0 +1,69 @@
+/// Select the CSV export or the local PostgreSQL warehouse.
+expression DataMode = "CSV" meta [IsParameterQuery=true, List={"CSV", "PostgreSQL"}, DefaultValue="CSV", Type="Text", IsParameterQueryRequired=true]
+
+/// Absolute path to the generated Power BI data directory containing manifest.json.
+expression CsvRoot = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// PostgreSQL hostname reachable from Power BI Desktop.
+expression PostgresHost = "127.0.0.1" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// PostgreSQL TCP port. Text lets the connector combine host and port.
+expression PostgresPort = "55432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// PostgreSQL database containing the analytics schema.
+expression PostgresDatabase = "premier_league_analytics" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// Convert input values to shared model types, regardless of source connector.
+expression ConvertValue =
+	(value as any, kind as text) as any =>
+		if value = null or value = "" then null
+		else if kind = "boolean" then (if Value.Is(value, type logical) then value else Logical.FromText(Text.Lower(value)))
+		else if kind = "date" then Date.From(value, "en-US")
+		else if kind = "utc" then DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.From(value, "en-US"), 0))
+		else if kind = "time" then Time.ToText(Time.From(value, "en-US"), [Format="HH:mm:ss", Culture="en-US"])
+		else if kind = "int64" then Int64.From(value, "en-US")
+		else Text.From(value, "en-US")
+
+/// Read typed tables from a release manifest or the analytics schema.
+expression ReadAnalytics =
+	(tableName as text, columns as list) as table =>
+		let
+			Source =
+				if DataMode = "CSV" then
+					let
+						Path = if Text.Trim(CsvRoot) = "" then error "Set CsvRoot to the folder containing manifest.json." else Text.TrimEnd(CsvRoot, {"\", "/"}),
+						Manifest = Json.Document(File.Contents(Path & "\manifest.json")),
+						Files = if Manifest[schema_version] = 1 then Manifest[files] else error "Unsupported analytics export version.",
+						Entry = Record.Field(Files, tableName & ".csv"),
+						Relative = Entry[path],
+						Expected = "releases/" & Manifest[release_id] & "/" & tableName & ".csv",
+						Body = if Relative = Expected then File.Contents(Path & "\" & Text.Replace(Relative, "/", "\")) else error "Unexpected release path.",
+						Csv = Csv.Document(Body, [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv])
+					in
+						Table.PromoteHeaders(Csv, [PromoteAllScalars=true])
+				else if DataMode = "PostgreSQL" then
+					let
+						Database = PostgreSQL.Database(PostgresHost & ":" & PostgresPort, PostgresDatabase),
+						Calendar = "
+							WITH bounds AS (SELECT MIN(match_date) AS first_date, MAX(match_date) AS last_date FROM analytics.fact_fixtures)
+							SELECT TO_CHAR(d, 'YYYYMMDD')::integer AS date_id, d::date AS full_date,
+							       EXTRACT(DAY FROM d)::integer AS day, EXTRACT(MONTH FROM d)::integer AS month,
+							       TO_CHAR(d, 'FMMonth') AS month_name, EXTRACT(QUARTER FROM d)::integer AS quarter,
+							       EXTRACT(YEAR FROM d)::integer AS year, EXTRACT(ISODOW FROM d)::integer AS day_of_week,
+							       TO_CHAR(d, 'FMDay') AS day_name
+							FROM bounds CROSS JOIN LATERAL GENERATE_SERIES(first_date::timestamp, last_date::timestamp, INTERVAL '1 day') AS series(d)",
+						ViewName = if tableName = "team_season_standings" then "v_league_standings" else tableName
+					in
+						if tableName = "dim_date" then Value.NativeQuery(Database, Calendar)
+						else Database{[Schema="analytics", Item=ViewName]}[Data]
+				else error "DataMode must be CSV or PostgreSQL.",
+			Selected = Table.SelectColumns(Source, List.Transform(columns, each _{0})),
+			Operations = List.Transform(columns, (column) =>
+				let
+					Kind = column{1},
+					Target = if Kind = "boolean" then type logical else if Kind = "date" then type date
+						else if Kind = "utc" then type datetime else if Kind = "int64" then Int64.Type else type text
+				in
+					{column{0}, (value) => ConvertValue(value, Kind), Target})
+		in
+			Table.TransformColumns(Selected, Operations)

@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0–9 are `COMPLETED`. Git verified the Stage 9 manual commit `7de11cb507ff1902a5cd805735e4c6d484d265e7` (`feat: build interactive Premier League analytics dashboard`). Stage 9 is the latest verified commit. Stage 10 is `AWAITING_VALIDATION`. Its local deliverables are ready for manual commit. Hosted CI, initial owner-approved deployment and public validation are pending.
+Updated 2026-12-18 (America/Montevideo). Stages 0–9 are `COMPLETED`. Stage 10 is `AWAITING_VALIDATION` with the manual local commit verified and GitHub Pages disabled remotely. Stage 11 is `AWAITING_VALIDATION` with the Power BI project generated and statically checked. Its manual commit and Windows review are pending.
 
 ## Stage 0 audit
 
@@ -63,11 +63,11 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | 7 — Business Analysis | COMPLETED | 13 requirements, 23 KPIs, 14 acceptance scenarios, verified dictionary and manual commit. |
 | 8 — Dashboard Data Export | COMPLETED | Versioned JSON and six CSVs match SQL. Manual commit verified. |
 | 9 — Interactive Web Dashboard | COMPLETED | Five sections and browser acceptance tests passed locally. Manual commit verified. |
-| 10 — CI/CD and GitHub Pages | AWAITING_VALIDATION | Workflows and complete artifact tested locally. Awaiting manual commit, hosted verification and owner-approved Pages publication and validation. |
-| 11 — Power BI Project | NOT_STARTED | PBIP, PBIR, TMDL, M and DAX delivered with schema and KPI evidence. Record Windows validation or documented fallback. |
+| 10 — CI/CD and GitHub Pages | AWAITING_VALIDATION | Workflows and complete artifact tested locally. Manual commit verified. Hosted checks and owner-approved Pages publication remain pending. |
+| 11 — Power BI Project | AWAITING_VALIDATION | PBIP, five PBIR pages, TMDL, M and DAX delivered. Schema and KPI input checks passed. Manual commit, Desktop refresh, DAX and visual review pending. |
 | 12 — Final QA and Portfolio Documentation | NOT_STARTED | Reproduction, security, performance, cross-surface KPI and delivery checks with unresolved items recorded. |
 
-Power BI CSV export is verified. Power Query, TMDL, PBIR, PBIP, report-level static validation and Desktop verification are pending. The web application and deployment artifact are verified locally. No deployment or public URL has been verified.
+Power BI has seven generated CSVs and a versioned report project. The web application and deployment artifact are verified locally. Live deployment is pending.
 
 ## Stage 1 foundation
 
@@ -210,7 +210,7 @@ Power BI CSV export is verified. Power Query, TMDL, PBIR, PBIP, report-level sta
 
 - Created the Git-root workflows `../.github/workflows/ci.yml` and `../.github/workflows/data-pipeline.yml` with approved workspace-boundary access. Added `src/export/pages.py`, `scripts/ci_smoke_data.py`, `tests/test_pages.py`, `tests/web/pages.browser.test.mjs` and [the deployment runbook](deployment.md). Updated the web guide, learning log, technical decisions and this ledger. Existing owner changes are outside the stage.
 - CI runs without OpenFootball for its tests and uses ephemeral PostgreSQL plus a browser smoke check. The deployment workflow starts with the audited historical revision, replays any previous public active-season revision and verifies the candidate before packaging. The artifact allowlist contains exactly the static application, active manifest and referenced season files. GitHub workflow actions use full commit pins. Publication requires an explicitly enabled public default branch, a prepared GitHub Pages environment, and an initial manual approval. See [deployment decisions](deployment.md).
-- Local baseline coverage is three complete historical seasons and partial 2026/27 with 50 scored fixtures through 2026-09-20. The isolated PostgreSQL service was stopped after tests. No account settings, pushes or remote runs were performed. Hosted Actions on Ubuntu, the first public Pages deployment and its URL/interaction checks are pending. Power BI CSV export is verified, while Power Query, TMDL, PBIR, PBIP, static report checks and Desktop verification remain pending.
+- Local baseline coverage is three complete historical seasons and partial 2026/27 with 50 scored fixtures through 2026-09-20. The isolated PostgreSQL service was stopped after tests. Hosted Actions on Ubuntu, the first public Pages deployment and its URL/interaction checks are pending.
 
 | Stage 10 verification | Result |
 | --- | --- |
@@ -221,8 +221,19 @@ Power BI CSV export is verified. Power Query, TMDL, PBIR, PBIP, report-level sta
 | `python -m scripts.ci_smoke_data --work-dir ...` and `node --test tests/web/pages.browser.test.mjs` | Chromium passed against a synthetic artifact served below a project subpath, including the league KPI and club filter. |
 | `pip check`, Ruff, Node metrics, scoped whitespace and workflow checks | Passed. Public deployment permissions were not exercised. |
 
-## Handoff
+## Stage 11 Power BI Project
 
-- Stage 10 local commit is unconfirmed. From the Git root, use `git add -- .github/workflows/ci.yml .github/workflows/data-pipeline.yml premier-league-analytics/src/export/pages.py premier-league-analytics/scripts/ci_smoke_data.py premier-league-analytics/tests/test_pages.py premier-league-analytics/tests/web/pages.browser.test.mjs premier-league-analytics/docs/deployment.md premier-league-analytics/docs/web_dashboard.md premier-league-analytics/docs/technical_decisions.md premier-league-analytics/docs/learning_log.md premier-league-analytics/docs/implementation_status.md`.
-- Suggested manual commit message: `ci: automate data pipeline and GitHub Pages deployment`.
-- After owner confirmation, verify the commit. The next action is the approved default-branch push and initial Pages setup and validation in the [deployment runbook](deployment.md). Stage 11 follows verified web publication or explicit owner approval to proceed with public validation pending.
+- The owner authorized Stage 11 before public validation and asked to resume the public checks afterward.
+- Generated the real PBIP shell using Microsoft's report authoring CLI 0.5.0. Added 87 visual containers across five PBIR pages, a custom theme, TMDL compatibility level 1604, 9 tables, 10 relationships, 46 DAX measures and 16 Power Query expressions and partitions. PBIR uses report schema 3.3.0, page schema 2.1.0, and visual container schema 2.9.0.
+- Added `team_season_standings.csv` to the ETL export so the web and PBIP use the same SQL ranking. Documented the portable CSV and PostgreSQL modes and the filter behavior. [Power BI runbook](../dashboards/powerbi/README.md) · [DAX check queries](../dashboards/powerbi/validation.dax)
+- Static validation passed with zero report errors or warnings. Microsoft Analysis Services 19.114.12 deserialized the full TMDL model. Microsoft's Power Query parser parsed all 16 expressions. Compared visual bindings to the model and checked the seven exported CSV headers and digests.
+- Python 3.12 ran 46 tests including PostgreSQL integration. Ruff, five Node metrics tests and two Chrome browser scenarios passed. The local Pages build contained the 13 allowlisted files and the web tests ran at a project subpath. The captured export was `ab31ec98a253826623f62aeb0a5cea04ec7528d3869bb592c0a0d1e979000938`.
+- Verified four seasons and all standings against web JSON and SQL. SQL checks include 2025/26 league totals of 380 matches and 1,045 goals, 28 points for Arsenal FC in 10 home matches through December 2025, and 7 Arsenal FC–Chelsea FC meetings with a 4–3–0 result record and 14–6 goals.
+- Power BI Desktop on Windows must still open and refresh the model, evaluate the DAX cases under both connection modes and verify visual behavior. The recommended first refresh uses CSV. Keep the exact Desktop build and evidence in this ledger when checks are performed.
+
+## Public validation handoff
+
+- The owner confirmed the Stage 10 manual commit `fa966b8f0d20fbd53c587608a4407583260d0541` on `feature/initial-espn-script`. Its 11 intended files and Git whitespace check passed locally.
+- Unauthenticated GitHub verification on 2026-12-18 returned a public repository, default branch `main`, remote head `d24b25dce1723ff560476888e7c505b8ad9132b8`, `has_pages: false` and zero visible workflows. Both workflow files on remote `main`, the feature branch lookup, the expected Pages URL and its manifest returned HTTP 404. [Repository metadata](https://api.github.com/repos/frank0ch0a/DataAnalystProjects)
+- The owner needs to integrate the manually pushed changes into `main` and enable GitHub Pages with explicit publication approval, then launch the initial deployment. Once a deployment reports a URL, verify its manifest, five sections, filters, CSV and empty and error states in a signed-out browser. [Deployment runbook](deployment.md)
+- Stage 11 awaits the manual commit. Stage 12 has not begun.

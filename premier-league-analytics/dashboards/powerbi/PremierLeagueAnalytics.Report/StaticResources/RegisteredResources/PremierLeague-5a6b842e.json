@@ -1,0 +1,34 @@
+{
+  "name": "PremierLeague-5a6b842e.json",
+  "dataColors": [
+    "#087B59",
+    "#35669C",
+    "#A86614",
+    "#A03345",
+    "#6A5A8D",
+    "#4D625B"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#172522",
+  "tableAccent": "#087B59",
+  "good": "#086D4F",
+  "neutral": "#835612",
+  "bad": "#A03345",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#172522"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#10251F"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 24,
+      "color": "#10251F"
+    }
+  }
+}

@@ -15,3 +15,5 @@ __pycache__/
 /backups/
 /dashboards/web/data/
 /dashboards/powerbi/data/
+/dashboards/powerbi/*/.pbi/
+/dashboards/powerbi/*.pbix

@@ -1,0 +1,24 @@
+/// Local or visiting perspective of the selected club.
+table dim_venue
+	lineageTag: e6b1af1b-5c25-5c47-8660-1f3d05b6ce9b
+
+	/// True for the home side of a scored match.
+	column is_home
+		dataType: boolean
+		lineageTag: a54a03bb-60a8-5f21-b23c-386364d5b077
+		summarizeBy: none
+		sourceColumn: is_home
+		isHidden
+		isKey
+
+	/// Home or Away display label.
+	column venue
+		dataType: string
+		lineageTag: 5e359756-d5f6-5fe3-b341-a07abdb18016
+		summarizeBy: none
+		sourceColumn: venue
+
+	partition dim_venue = m
+		mode: import
+		source =
+			#table(type table [is_home=logical, venue=text], {{true, "Home"}, {false, "Away"}})
