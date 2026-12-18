@@ -1,0 +1,512 @@
+/// One scored fixture from one club perspective. Each scored fixture has two appearances.
+table fact_team_matches
+	lineageTag: b4dba1a6-82d9-5158-ad0d-9b7c6e0aba61
+
+	/// Fixture identifier shared by both team appearances.
+	column match_id
+		dataType: string
+		lineageTag: e7117029-d1db-5b6c-af4d-4fffee9c7fea
+		summarizeBy: none
+		sourceColumn: match_id
+		isHidden
+
+	/// Warehouse identifier of the reporting club.
+	column team_id
+		dataType: string
+		lineageTag: 8ab76404-4415-5b58-9aec-8e5ad892f9ad
+		summarizeBy: none
+		sourceColumn: team_id
+		isHidden
+
+	/// Warehouse identifier of the opposing club.
+	column opponent_team_id
+		dataType: string
+		lineageTag: ee3edd20-a359-5fff-bf53-bfe86ac3babf
+		summarizeBy: none
+		sourceColumn: opponent_team_id
+		isHidden
+
+	/// Calendar key for the fixture date.
+	column date_id
+		dataType: int64
+		lineageTag: 1da6ae50-3792-59d2-b3de-ae7f4bc884a0
+		summarizeBy: none
+		sourceColumn: date_id
+		isHidden
+
+	/// Season key for the appearance.
+	column season_id
+		dataType: string
+		lineageTag: a607f5fa-0228-51f7-8e0f-102ab6fd2cbc
+		summarizeBy: none
+		sourceColumn: season_id
+		isHidden
+
+	/// True for the home perspective of the fixture.
+	column is_home
+		dataType: boolean
+		lineageTag: 8cc72397-a9c1-5a5f-bdf1-55d4966b7b3d
+		summarizeBy: none
+		sourceColumn: is_home
+		isHidden
+
+	/// Goals credited to the reporting club.
+	column goals_for
+		dataType: int64
+		lineageTag: 899a1ffc-e06a-580e-99a8-071e39bcfe44
+		summarizeBy: none
+		sourceColumn: goals_for
+
+	/// Goals credited to the opposing club.
+	column goals_against
+		dataType: int64
+		lineageTag: dd8af7f6-6578-5182-b477-c30c60edf9fa
+		summarizeBy: none
+		sourceColumn: goals_against
+
+	/// Goals for minus goals against.
+	column goal_difference
+		dataType: int64
+		lineageTag: 925c0b31-3d33-57bb-a212-28bf836dccfe
+		summarizeBy: none
+		sourceColumn: goal_difference
+		isHidden
+
+	/// W, D or L from the reporting club perspective.
+	column result
+		dataType: string
+		lineageTag: 86ef01dd-06a9-5ee7-8a45-ba9c48031c55
+		summarizeBy: none
+		sourceColumn: result
+
+	/// Sporting points of the appearance: 3, 1 or 0.
+	column points
+		dataType: int64
+		lineageTag: cf825f19-d864-56e8-a88b-3e6ddf538cda
+		summarizeBy: none
+		sourceColumn: points
+
+	/// Chronology key inherited from the single fixture.
+	column fixture_order = LOOKUPVALUE(fact_fixtures[fixture_order], fact_fixtures[match_id], fact_team_matches[match_id])
+		dataType: string
+		lineageTag: 5092d1b8-eada-512e-ab77-507301e448ae
+		summarizeBy: none
+		isHidden
+
+
+
+	/// Detects a direct club, opponent or venue filter.
+	measure 'Team Perspective' =
+			ISFILTERED(dim_teams) || ISFILTERED(dim_opponent) || ISFILTERED(dim_venue)
+		displayFolder: Match counts
+		lineageTag: 1122cbfc-b340-5384-ae98-088ead701cc2
+		isHidden
+
+	/// Count of scheduled fixtures with scores. Season and date filters apply.
+	measure 'Scored Fixtures' =
+			COALESCE(CALCULATE(COUNTROWS(fact_fixtures), KEEPFILTERS(fact_fixtures[result_status] = "scored")), 0)
+		formatString: #,0
+		displayFolder: Match counts
+		lineageTag: 262ed66c-1c5e-56d6-be82-180fa1836f0b
+
+	/// Count scored matches once, including when both perspectives are visible.
+	measure 'Total Matches' =
+			IF(
+			    [Team Perspective],
+			    COALESCE(DISTINCTCOUNT(fact_team_matches[match_id]), 0),
+			    [Scored Fixtures]
+			)
+		formatString: #,0
+		displayFolder: Match counts
+		lineageTag: e5ba8c9b-2619-5098-9657-4ee38bb01fa5
+
+	/// Count scored club appearances. Each league fixture produces two appearances.
+	measure 'Total Team Appearances' =
+			COALESCE(COUNTROWS(fact_team_matches), 0)
+		formatString: #,0
+		displayFolder: Match counts
+		lineageTag: 1121edc2-d212-5879-87ef-72a9d75435c1
+
+	/// Count scored appearances with result code W.
+	measure 'Total Wins' =
+			CALCULATE([Total Team Appearances], KEEPFILTERS(fact_team_matches[result] = "W"))
+		formatString: #,0
+		displayFolder: Match counts
+		lineageTag: e41f7084-c1cd-5c08-8940-7968b5971160
+
+	/// Share of wins among scored appearances. Blank without appearances.
+	measure 'Win Percentage' =
+			DIVIDE([Total Wins], [Total Team Appearances])
+		formatString: 0.00%
+		displayFolder: Rates
+		lineageTag: e558f93e-236d-5e9e-ab70-e0cc690b0dfa
+
+	/// Count scored appearances with result code D.
+	measure 'Total Draws' =
+			CALCULATE([Total Team Appearances], KEEPFILTERS(fact_team_matches[result] = "D"))
+		formatString: #,0
+		displayFolder: Match counts
+		lineageTag: a9ac2873-1a31-5933-9700-3489af2c57db
+
+	/// Share of draws among scored appearances. Blank without appearances.
+	measure 'Draw Percentage' =
+			DIVIDE([Total Draws], [Total Team Appearances])
+		formatString: 0.00%
+		displayFolder: Rates
+		lineageTag: 6bf8d132-0e65-594a-9dac-4e9a7452c433
+
+	/// Count scored appearances with result code L.
+	measure 'Total Losses' =
+			CALCULATE([Total Team Appearances], KEEPFILTERS(fact_team_matches[result] = "L"))
+		formatString: #,0
+		displayFolder: Match counts
+		lineageTag: 138ede90-2c54-58b4-8939-f9e95d44d920
+
+	/// Share of losses among scored appearances. Blank without appearances.
+	measure 'Loss Percentage' =
+			DIVIDE([Total Losses], [Total Team Appearances])
+		formatString: 0.00%
+		displayFolder: Rates
+		lineageTag: 5946ab5a-720a-55ca-970b-22117acc8683
+
+	/// Sporting points earned by the appearances in the current filter context.
+	measure 'Total Points' =
+			COALESCE(SUM(fact_team_matches[points]), 0)
+		formatString: #,0
+		displayFolder: Goals and points
+		lineageTag: 0eaf8575-279a-5441-a40c-c8e744729466
+
+	/// Goals from team perspectives or one home-plus-away score per scored league fixture.
+	measure 'Total Goals Scored' =
+			IF(
+			    [Team Perspective],
+			    COALESCE(SUM(fact_team_matches[goals_for]), 0),
+			    COALESCE(SUM(fact_fixtures[fixture_goals]), 0)
+			)
+		formatString: #,0
+		displayFolder: Goals and points
+		lineageTag: f2fbc687-b098-5354-9d90-10ebf0b21149
+
+	/// Goals conceded by the selected appearances. At league level equals total goals scored.
+	measure 'Total Goals Conceded' =
+			IF([Team Perspective], COALESCE(SUM(fact_team_matches[goals_against]), 0), [Total Goals Scored])
+		formatString: #,0
+		displayFolder: Goals and points
+		lineageTag: 0f09dc3e-edcc-5798-8506-5f17394898a4
+
+	/// Goals for less goals conceded in the same context.
+	measure 'Goal Difference' =
+			[Total Goals Scored] - [Total Goals Conceded]
+		formatString: +#,0;-#,0;0
+		displayFolder: Goals and points
+		lineageTag: e23c73bb-1541-582e-ad0f-8de914eb9d85
+
+	/// League goals per fixture or club goals per appearance in perspective context.
+	measure 'Average Goals per Match' =
+			DIVIDE([Total Goals Scored], IF([Team Perspective], [Total Team Appearances], [Total Matches]))
+		formatString: 0.00
+		displayFolder: Rates
+		lineageTag: 328dfebe-c708-55ec-bc87-d66c0d1d049e
+
+	/// Points per scored club appearance. Blank without appearances.
+	measure 'Points per Match' =
+			DIVIDE([Total Points], [Total Team Appearances])
+		formatString: 0.00
+		displayFolder: Rates
+		lineageTag: b7d5770b-d3fe-5cac-8c04-afdff2b93a12
+
+	/// Sporting points in home appearances that satisfy existing filters.
+	measure 'Home Points' =
+			CALCULATE([Total Points], KEEPFILTERS(dim_venue[is_home] = TRUE()))
+		formatString: #,0
+		displayFolder: Home and away
+		lineageTag: ccd1f663-e5b8-5164-a89f-57dcb494e47b
+
+	/// Win rate among home appearances that satisfy existing filters.
+	measure 'Home Win Percentage' =
+			CALCULATE([Win Percentage], KEEPFILTERS(dim_venue[is_home] = TRUE()))
+		formatString: 0.00%
+		displayFolder: Home and away
+		lineageTag: 289278d5-501e-572c-ab19-e0f44057cd06
+
+	/// Sporting points in away appearances that satisfy existing filters.
+	measure 'Away Points' =
+			CALCULATE([Total Points], KEEPFILTERS(dim_venue[is_home] = FALSE()))
+		formatString: #,0
+		displayFolder: Home and away
+		lineageTag: 4c416c5c-cd96-5d2d-bad8-dfc4211710db
+
+	/// Win rate among away appearances that satisfy existing filters.
+	measure 'Away Win Percentage' =
+			CALCULATE([Win Percentage], KEEPFILTERS(dim_venue[is_home] = FALSE()))
+		formatString: 0.00%
+		displayFolder: Home and away
+		lineageTag: eb6d5f17-3ebe-550e-a3d1-09375fb8a4df
+
+	/// Points from up to five latest scored club appearances across the whole selected season.
+	measure 'Last Five Matches Points' =
+			IF(
+			    HASONEVALUE(dim_teams[team_id]) && HASONEVALUE(dim_season[season_id]),
+			    VAR Latest =
+			        CALCULATETABLE(
+			            TOPN(5, fact_team_matches, fact_team_matches[fixture_order], DESC),
+			            REMOVEFILTERS(dim_date), REMOVEFILTERS(dim_venue), REMOVEFILTERS(dim_opponent)
+			        )
+			    RETURN COALESCE(SUMX(Latest, fact_team_matches[points]), 0)
+			)
+		formatString: #,0
+		displayFolder: Historical context
+		lineageTag: 3f25c76e-bb1c-55b1-b4a3-3a99b738e1c8
+
+	/// Latest five W/D/L outcomes, in chronological order, across the whole selected club and season.
+	measure 'Recent Form' =
+			IF(
+			    HASONEVALUE(dim_teams[team_id]) && HASONEVALUE(dim_season[season_id]),
+			    VAR Latest =
+			        CALCULATETABLE(
+			            TOPN(5, fact_team_matches, fact_team_matches[fixture_order], DESC),
+			            REMOVEFILTERS(dim_date), REMOVEFILTERS(dim_venue), REMOVEFILTERS(dim_opponent)
+			        )
+			    RETURN CONCATENATEX(Latest, fact_team_matches[result], "  ", fact_team_matches[fixture_order], ASC)
+			)
+		displayFolder: Historical context
+		lineageTag: f2974179-0489-563e-a97e-f05441d08236
+
+	/// Full-season club points through the plotted match date, shown only on dates with a club appearance.
+	measure 'Cumulative Points' =
+			VAR AsOfDate = MAX(dim_date[full_date])
+			VAR PlayedOnDate =
+			    CALCULATE([Total Team Appearances], REMOVEFILTERS(dim_venue), REMOVEFILTERS(dim_opponent))
+			RETURN
+			    IF(
+			        HASONEVALUE(dim_teams[team_id]) && HASONEVALUE(dim_season[season_id]) && PlayedOnDate > 0,
+			        CALCULATE(
+			            [Total Points],
+			            FILTER(ALL(dim_date), dim_date[full_date] <= AsOfDate),
+			            REMOVEFILTERS(dim_venue), REMOVEFILTERS(dim_opponent)
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Historical context
+		lineageTag: 71e0294c-e916-5990-a735-6bffda6cea63
+
+	/// Average points of the latest five scored club appearances through the plotted date.
+	measure 'Rolling Points per Match' =
+			VAR AsOfDate = MAX(dim_date[full_date])
+			VAR PlayedOnDate =
+			    CALCULATE([Total Team Appearances], REMOVEFILTERS(dim_venue), REMOVEFILTERS(dim_opponent))
+			RETURN
+			    IF(
+			        HASONEVALUE(dim_teams[team_id]) && HASONEVALUE(dim_season[season_id]) && PlayedOnDate > 0,
+			        VAR Latest =
+			            CALCULATETABLE(
+			                TOPN(5, fact_team_matches, fact_team_matches[fixture_order], DESC),
+			                FILTER(ALL(dim_date), dim_date[full_date] <= AsOfDate),
+			                REMOVEFILTERS(dim_venue), REMOVEFILTERS(dim_opponent)
+			            )
+			        RETURN AVERAGEX(Latest, fact_team_matches[points])
+			    )
+		formatString: 0.00
+		displayFolder: Historical context
+		lineageTag: 08bb05a1-c869-547e-8094-d0c01619128a
+
+	/// Full-snapshot sporting rank for one club and season. Partial season positions are provisional.
+	measure 'League Position' =
+			IF(
+			    HASONEVALUE(dim_teams[team_id]) && HASONEVALUE(dim_season[season_id]),
+			    SELECTEDVALUE(team_season_standings[league_position])
+			)
+		formatString: #,0
+		displayFolder: Historical context
+		lineageTag: c1a0df1e-82b7-5b9a-807a-6f63cd53e802
+
+	/// Full-snapshot ranking input for one club and one season. Unaffected by date and venue.
+	measure 'Standings Points' =
+			IF(NOT ISBLANK([League Position]), SELECTEDVALUE(team_season_standings[points]))
+		formatString: #,0
+		displayFolder: Historical context
+		lineageTag: bd64a191-3a9c-5e8f-8378-d8e6f6497db7
+
+	/// Full-snapshot ranking input for one club and one season. Unaffected by date and venue.
+	measure 'Standings Goal Difference' =
+			IF(NOT ISBLANK([League Position]), SELECTEDVALUE(team_season_standings[goal_difference]))
+		formatString: #,0
+		displayFolder: Historical context
+		lineageTag: 474a0297-8b03-5e45-adfb-e9c303932280
+
+	/// Full-snapshot ranking input for one club and one season. Unaffected by date and venue.
+	measure 'Standings Goals For' =
+			IF(NOT ISBLANK([League Position]), SELECTEDVALUE(team_season_standings[goals_for]))
+		formatString: #,0
+		displayFolder: Historical context
+		lineageTag: bde3e575-8b46-53ed-b961-fa2cab0a4a2b
+
+	/// Club points across the full season snapshot, including a provisional season when selected.
+	measure 'Season Points' =
+			IF(
+			    HASONEVALUE(dim_teams[team_id]) && HASONEVALUE(dim_season[season_id]),
+			    SELECTEDVALUE(team_season_standings[points])
+			)
+		formatString: #,0
+		displayFolder: Historical context
+		lineageTag: 4ea08795-3421-571b-be6d-88b867838bf6
+
+	/// Club goals across the full season snapshot.
+	measure 'Season Goals' =
+			IF(
+			    HASONEVALUE(dim_teams[team_id]) && HASONEVALUE(dim_season[season_id]),
+			    SELECTEDVALUE(team_season_standings[goals_for])
+			)
+		formatString: #,0
+		displayFolder: Historical context
+		lineageTag: 08f2935d-e517-5116-937e-ced6f4e8316f
+
+	/// Full-season sporting points change against the immediately preceding complete season.
+	measure 'Season-over-Season Performance' =
+			VAR Season = SELECTEDVALUE(dim_season[season_id])
+			VAR CurrentPoints = [Season Points]
+			VAR Complete = SELECTEDVALUE(team_season_standings[results_complete], FALSE())
+			VAR PreviousPoints =
+			    IF(
+			        NOT ISBLANK(Season),
+			        VAR YearStart = VALUE(LEFT(Season, 4))
+			        VAR PreviousSeason = FORMAT(YearStart - 1, "0000") & "-" & FORMAT(MOD(YearStart, 100), "00")
+			        RETURN
+			            CALCULATE(
+			                SELECTEDVALUE(team_season_standings[points]),
+			                REMOVEFILTERS(dim_season),
+			                dim_season[season_id] = PreviousSeason,
+			                team_season_standings[results_complete] = TRUE()
+			            )
+			    )
+			RETURN
+			    IF(Complete && NOT ISBLANK(CurrentPoints) && NOT ISBLANK(PreviousPoints), CurrentPoints - PreviousPoints)
+		formatString: +#,0;-#,0;0
+		displayFolder: Historical context
+		lineageTag: 00aa4c8a-5077-5d00-b1d1-db6377f102da
+
+	/// Scored fixtures divided by the available schedule in the season and date scope.
+	measure 'Scored Coverage' =
+			DIVIDE([Scored Fixtures], COUNTROWS(fact_fixtures))
+		formatString: 0.00%
+		displayFolder: Source coverage
+		lineageTag: 307b40a7-7e7d-5240-a251-b46ac99cf496
+
+	/// Loaded result completeness for a single season.
+	measure 'Season Status' =
+			IF(
+			    HASONEVALUE(dim_season[season_id]),
+			    IF(SELECTEDVALUE(etl_season_loads[results_complete], FALSE()), "Complete", "Partial"),
+			    "Multiple seasons"
+			)
+		displayFolder: Source coverage
+		lineageTag: 04249dc5-db44-5a3d-8cad-19650ce04659
+
+	/// Most recent scored fixture in selected seasons, independent of date, club and venue.
+	measure 'Last Scored Date' =
+			MAX(etl_season_loads[latest_scored_date])
+		formatString: yyyy-MM-dd
+		displayFolder: Source coverage
+		lineageTag: 1bb2fd9a-a694-5ff5-a542-bd1e7bce744c
+
+	/// Most recent warehouse load timestamp in selected seasons.
+	measure 'Last Refresh UTC' =
+			MAX(etl_season_loads[loaded_at])
+		formatString: yyyy-MM-dd HH:mm
+		displayFolder: Source coverage
+		lineageTag: b1146b06-8b67-52f6-8650-d4cfa0abad96
+
+	/// True as 1 for the latest 15 scored fixtures in the selected season and date scope.
+	measure 'Show Recent Fixture' =
+			VAR Fixture = SELECTEDVALUE(fact_fixtures[fixture_order])
+			VAR Recent =
+			    TOPN(
+			        15, FILTER(ALLSELECTED(fact_fixtures), fact_fixtures[result_status] = "scored"),
+			        fact_fixtures[fixture_order], DESC
+			    )
+			RETURN IF(NOT ISBLANK(Fixture) && CONTAINS(Recent, fact_fixtures[fixture_order], Fixture), 1)
+		formatString: #,0
+		displayFolder: Source coverage
+		lineageTag: 2d292d25-fe46-5418-858d-6ebd045955d4
+		isHidden
+
+	/// True for one explicitly selected club and a different explicitly selected opponent.
+	measure 'Valid Matchup' =
+			HASONEFILTER(dim_teams[team_name])
+			    && HASONEFILTER(dim_opponent[team_name])
+			    && SELECTEDVALUE(dim_teams[team_id]) <> SELECTEDVALUE(dim_opponent[team_id])
+		displayFolder: Head-to-head
+		lineageTag: 5da51066-fe50-5e5a-952d-1b1b21de8930
+		isHidden
+
+	/// Matches with one distinct club and opponent selected.
+	measure 'H2H Matches' =
+			IF([Valid Matchup], [Total Matches])
+		formatString: #,0
+		displayFolder: Head-to-head
+		lineageTag: a792debf-9be3-5160-b1bf-e3f536d77de7
+
+	/// Wins with one distinct club and opponent selected.
+	measure 'H2H Wins' =
+			IF([Valid Matchup], [Total Wins])
+		formatString: #,0
+		displayFolder: Head-to-head
+		lineageTag: 19018c22-bde1-5ed9-a7e9-59788b96b72b
+
+	/// Draws with one distinct club and opponent selected.
+	measure 'H2H Draws' =
+			IF([Valid Matchup], [Total Draws])
+		formatString: #,0
+		displayFolder: Head-to-head
+		lineageTag: 91d5e38f-ff9f-5224-8373-61406c0b8c35
+
+	/// Losses with one distinct club and opponent selected.
+	measure 'H2H Losses' =
+			IF([Valid Matchup], [Total Losses])
+		formatString: #,0
+		displayFolder: Head-to-head
+		lineageTag: d7875f13-b079-532a-b091-b9b939af8355
+
+	/// Goals Scored with one distinct club and opponent selected.
+	measure 'H2H Goals Scored' =
+			IF([Valid Matchup], [Total Goals Scored])
+		formatString: #,0
+		displayFolder: Head-to-head
+		lineageTag: d8161b25-0ef5-52ed-a02a-6558f0af5df2
+
+	/// Goals Conceded with one distinct club and opponent selected.
+	measure 'H2H Goals Conceded' =
+			IF([Valid Matchup], [Total Goals Conceded])
+		formatString: #,0
+		displayFolder: Head-to-head
+		lineageTag: b8bde5df-8e03-5f91-b4e7-bde0ce06746e
+
+	/// Win, draw and loss counts in the selected club and filter context.
+	measure 'Team Record' =
+			IF(
+			    HASONEVALUE(dim_teams[team_id]),
+			    FORMAT([Total Wins], "0") & " / " & FORMAT([Total Draws], "0") & " / " & FORMAT([Total Losses], "0")
+			)
+		displayFolder: Match counts
+		lineageTag: fab58462-9098-5b25-8596-893d151fd98f
+
+	/// True as 1 for a scored result when there is one selected club.
+	measure 'Show Team History Row' =
+			IF(HASONEVALUE(dim_teams[team_id]) && [Total Team Appearances] > 0, 1)
+		formatString: #,0
+		displayFolder: Match counts
+		lineageTag: e48a7470-38de-5773-aa2d-ba7686fa8942
+		isHidden
+
+	/// True as 1 where the selected club and opponent have a scored appearance.
+	measure 'Show Matchup Row' =
+			IF([Valid Matchup] && [Total Team Appearances] > 0, 1)
+		formatString: #,0
+		displayFolder: Head-to-head
+		lineageTag: a0b2e799-e484-5961-9246-ef9c58e5736e
+		isHidden
+
+	partition fact_team_matches = m
+		mode: import
+		source =
+			ReadAnalytics("fact_team_matches", {{"match_id", "string"}, {"team_id", "string"}, {"opponent_team_id", "string"}, {"date_id", "int64"}, {"season_id", "string"}, {"is_home", "boolean"}, {"goals_for", "int64"}, {"goals_against", "int64"}, {"goal_difference", "int64"}, {"result", "string"}, {"points", "int64"}})

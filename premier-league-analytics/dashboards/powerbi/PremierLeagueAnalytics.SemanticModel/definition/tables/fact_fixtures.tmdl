@@ -1,0 +1,118 @@
+/// One scheduled fixture including fixtures without published scores.
+table fact_fixtures
+	lineageTag: 0018de9c-bd84-5505-bdca-818c4f988683
+
+	/// Stable warehouse fixture identifier.
+	column match_id
+		dataType: string
+		lineageTag: 34f0a262-315d-5572-963e-230dddd7ab90
+		summarizeBy: none
+		sourceColumn: match_id
+		isHidden
+		isKey
+
+	/// Season key for the fixture.
+	column season_id
+		dataType: string
+		lineageTag: 5cab7935-4623-5f39-9863-a6d4fbcc9142
+		summarizeBy: none
+		sourceColumn: season_id
+		isHidden
+
+	/// Calendar key for the fixture.
+	column date_id
+		dataType: int64
+		lineageTag: bbf295c6-87f1-51ff-9c9f-1fd0c82fe6ab
+		summarizeBy: none
+		sourceColumn: date_id
+		isHidden
+
+	/// Local match date supplied by the source.
+	column match_date
+		dataType: dateTime
+		lineageTag: 2f4fb270-6441-5277-88c5-90c96bf0d25d
+		summarizeBy: none
+		sourceColumn: match_date
+		formatString: yyyy-MM-dd
+
+	/// Local kickoff time sorted as ISO text when supplied.
+	column kickoff_time
+		dataType: string
+		lineageTag: ebe9f618-9ad3-5836-b9d8-bc05ddd3869e
+		summarizeBy: none
+		sourceColumn: kickoff_time
+
+	/// Source matchday label when supplied.
+	column matchday
+		dataType: string
+		lineageTag: 7c0708b4-baff-5d69-9f91-b2fdcd5f00ad
+		summarizeBy: none
+		sourceColumn: matchday
+
+	/// Warehouse team identifier for the home side.
+	column home_team_id
+		dataType: string
+		lineageTag: 856e7bbe-c866-5237-b830-daccefea92ab
+		summarizeBy: none
+		sourceColumn: home_team_id
+		isHidden
+
+	/// Warehouse team identifier for the away side.
+	column away_team_id
+		dataType: string
+		lineageTag: acf509d1-c42d-5315-a84b-627f4a78c67f
+		summarizeBy: none
+		sourceColumn: away_team_id
+		isHidden
+
+	/// Published home score, blank without a scored result.
+	column home_goals
+		dataType: int64
+		lineageTag: b6bd4beb-f4ef-5b6a-a4e1-c1366a84c1ae
+		summarizeBy: none
+		sourceColumn: home_goals
+
+	/// Published away score, blank without a scored result.
+	column away_goals
+		dataType: int64
+		lineageTag: c4e440d8-ce1b-59a1-9ae1-4698caeafe9f
+		summarizeBy: none
+		sourceColumn: away_goals
+
+	/// Warehouse classification for scored and unscored fixtures.
+	column result_status
+		dataType: string
+		lineageTag: 1124d93e-ebaf-5351-b33d-3c3c519e465f
+		summarizeBy: none
+		sourceColumn: result_status
+		isHidden
+
+	/// Club hosting the fixture.
+	column home_team = LOOKUPVALUE(dim_teams[team_name], dim_teams[team_id], fact_fixtures[home_team_id])
+		dataType: string
+		lineageTag: 8f29f41d-5203-5486-b6d1-4d594790c785
+		summarizeBy: none
+
+	/// Club visiting the fixture.
+	column away_team = LOOKUPVALUE(dim_teams[team_name], dim_teams[team_id], fact_fixtures[away_team_id])
+		dataType: string
+		lineageTag: 02f20aa4-8310-59f2-b9f2-d4c18851240f
+		summarizeBy: none
+
+	/// Total goals in a scored fixture.
+	column fixture_goals = IF(fact_fixtures[result_status] = "scored", fact_fixtures[home_goals] + fact_fixtures[away_goals])
+		dataType: int64
+		lineageTag: 68245877-fcb1-58c9-aa62-50a5f65b449b
+		summarizeBy: none
+
+	/// Chronology key with null kickoff sorted last and a stable fixture tiebreaker.
+	column fixture_order = FORMAT(fact_fixtures[date_id], "00000000") & "|" & COALESCE(fact_fixtures[kickoff_time], "99:99:99") & "|" & fact_fixtures[match_id]
+		dataType: string
+		lineageTag: 79dbcbe6-268a-58e7-b186-63dfe12c9dcd
+		summarizeBy: none
+		isHidden
+
+	partition fact_fixtures = m
+		mode: import
+		source =
+			ReadAnalytics("fact_fixtures", {{"match_id", "string"}, {"season_id", "string"}, {"date_id", "int64"}, {"match_date", "date"}, {"kickoff_time", "time"}, {"matchday", "string"}, {"home_team_id", "string"}, {"away_team_id", "string"}, {"home_goals", "int64"}, {"away_goals", "int64"}, {"result_status", "string"}})

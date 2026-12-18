@@ -1,0 +1,39 @@
+relationship 5cab7935-4623-5f39-9863-a6d4fbcc9142
+	fromColumn: fact_fixtures.season_id
+	toColumn: dim_season.season_id
+
+relationship bbf295c6-87f1-51ff-9c9f-1fd0c82fe6ab
+	fromColumn: fact_fixtures.date_id
+	toColumn: dim_date.date_id
+
+relationship a607f5fa-0228-51f7-8e0f-102ab6fd2cbc
+	fromColumn: fact_team_matches.season_id
+	toColumn: dim_season.season_id
+
+relationship 1da6ae50-3792-59d2-b3de-ae7f4bc884a0
+	fromColumn: fact_team_matches.date_id
+	toColumn: dim_date.date_id
+
+relationship 8ab76404-4415-5b58-9aec-8e5ad892f9ad
+	fromColumn: fact_team_matches.team_id
+	toColumn: dim_teams.team_id
+
+relationship ee3edd20-a359-5fff-bf53-bfe86ac3babf
+	fromColumn: fact_team_matches.opponent_team_id
+	toColumn: dim_opponent.team_id
+
+relationship 8cc72397-a9c1-5a5f-bdf1-55d4966b7b3d
+	fromColumn: fact_team_matches.is_home
+	toColumn: dim_venue.is_home
+
+relationship d4f91d34-766c-5d1d-82d3-ccb8e1b44e7c
+	fromColumn: team_season_standings.season_id
+	toColumn: dim_season.season_id
+
+relationship 513a16a5-bcd1-52b4-a197-84ba4cef1383
+	fromColumn: team_season_standings.team_id
+	toColumn: dim_teams.team_id
+
+relationship db6ec8ca-bfdf-57eb-89a4-e9e870009a25
+	fromColumn: etl_season_loads.season_id
+	toColumn: dim_season.season_id

@@ -1,0 +1,76 @@
+/// One ETL snapshot metadata record per loaded season.
+table etl_season_loads
+	lineageTag: bc3e86c1-885d-59ad-aec4-b97041296168
+	isHidden
+
+	/// Season key of the load.
+	column season_id
+		dataType: string
+		lineageTag: db6ec8ca-bfdf-57eb-89a4-e9e870009a25
+		summarizeBy: none
+		sourceColumn: season_id
+		isHidden
+		isKey
+
+	/// OpenFootball revision used by the ETL.
+	column source_revision
+		dataType: string
+		lineageTag: 4040ae12-aa92-5f97-9396-c48f70ed0c4b
+		summarizeBy: none
+		sourceColumn: source_revision
+		isHidden
+
+	/// Digest of the source bundle.
+	column bundle_sha256
+		dataType: string
+		lineageTag: 779303d6-1df6-5e73-9121-8e702cb66d54
+		summarizeBy: none
+		sourceColumn: bundle_sha256
+		isHidden
+
+	/// Count of available fixture rows.
+	column fixtures_loaded
+		dataType: int64
+		lineageTag: 030b1308-47e1-5ed7-b0b7-6ef237abf6b2
+		summarizeBy: none
+		sourceColumn: fixtures_loaded
+		isHidden
+
+	/// Count of fixtures with a published score.
+	column scored_fixtures
+		dataType: int64
+		lineageTag: 7352d01d-390f-51f2-aba9-57879050f9f4
+		summarizeBy: none
+		sourceColumn: scored_fixtures
+		isHidden
+
+	/// Most recent fixture date with a published score.
+	column latest_scored_date
+		dataType: dateTime
+		lineageTag: 0a35ff2c-c1de-57c6-a544-a4f01d6e8639
+		summarizeBy: none
+		sourceColumn: latest_scored_date
+		isHidden
+		formatString: yyyy-MM-dd
+
+	/// True if all expected results are available for the season.
+	column results_complete
+		dataType: boolean
+		lineageTag: 40ab4ea4-4ffb-5e37-baa4-bb2e94a286a8
+		summarizeBy: none
+		sourceColumn: results_complete
+		isHidden
+
+	/// ETL transaction timestamp normalized to UTC.
+	column loaded_at
+		dataType: dateTime
+		lineageTag: d8d35bcd-f57e-5e14-89a1-0edf550cbe6a
+		summarizeBy: none
+		sourceColumn: loaded_at
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+
+	partition etl_season_loads = m
+		mode: import
+		source =
+			ReadAnalytics("etl_season_loads", {{"season_id", "string"}, {"source_revision", "string"}, {"bundle_sha256", "string"}, {"fixtures_loaded", "int64"}, {"scored_fixtures", "int64"}, {"latest_scored_date", "date"}, {"results_complete", "boolean"}, {"loaded_at", "utc"}})

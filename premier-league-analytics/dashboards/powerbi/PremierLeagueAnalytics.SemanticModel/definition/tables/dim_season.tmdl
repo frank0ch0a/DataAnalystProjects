@@ -1,0 +1,41 @@
+/// One league season in the warehouse.
+table dim_season
+	lineageTag: f2e0a64b-672f-58c5-b913-2c4f9c480821
+
+	/// Stable season key in YYYY-YY format.
+	column season_id
+		dataType: string
+		lineageTag: 0c0e4308-7a9d-5d1e-8e86-81f81016246a
+		summarizeBy: none
+		sourceColumn: season_id
+		isHidden
+		isKey
+
+	/// Display season label in YYYY/YY format.
+	column season_name
+		dataType: string
+		lineageTag: db485348-f895-5f97-91ba-e1d099affeb3
+		summarizeBy: none
+		sourceColumn: season_name
+		sortByColumn: season_id
+
+	/// Earliest fixture date in the loaded schedule.
+	column start_date
+		dataType: dateTime
+		lineageTag: ebdcc6dd-371a-55fd-a366-186fd5155c63
+		summarizeBy: none
+		sourceColumn: start_date
+		formatString: yyyy-MM-dd
+
+	/// Latest fixture date in the loaded schedule.
+	column end_date
+		dataType: dateTime
+		lineageTag: 9811652a-867e-5c3d-8356-b0de6b449fb0
+		summarizeBy: none
+		sourceColumn: end_date
+		formatString: yyyy-MM-dd
+
+	partition dim_season = m
+		mode: import
+		source =
+			ReadAnalytics("dim_season", {{"season_id", "string"}, {"season_name", "string"}, {"start_date", "date"}, {"end_date", "date"}})

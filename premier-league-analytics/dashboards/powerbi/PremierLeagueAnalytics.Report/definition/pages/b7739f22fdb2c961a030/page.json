@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b7739f22fdb2c961a030",
+  "displayName": "Home vs Away",
+  "displayOption": "FitToPage",
+  "height": 790,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F5F1'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "be087e0ef305aa4f9b45",
+      "target": "5681c666629ac1035f7c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "be087e0ef305aa4f9b45",
+      "target": "d960e8661de78354343c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "be087e0ef305aa4f9b45",
+      "target": "42799c603ef95411c3ed",
+      "type": "NoFilter"
+    },
+    {
+      "source": "be087e0ef305aa4f9b45",
+      "target": "1b2c7808896263c5c401",
+      "type": "NoFilter"
+    },
+    {
+      "source": "be087e0ef305aa4f9b45",
+      "target": "a64125a7626fba00620c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "be087e0ef305aa4f9b45",
+      "target": "862cefda7636e7e12d2d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a64125a7626fba00620c",
+      "target": "862cefda7636e7e12d2d",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "862cefda7636e7e12d2d",
+      "target": "a64125a7626fba00620c",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "a64125a7626fba00620c",
+      "target": "f6664f8b38d609e32ff1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "862cefda7636e7e12d2d",
+      "target": "f6664f8b38d609e32ff1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "f6664f8b38d609e32ff1",
+      "target": "5681c666629ac1035f7c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f6664f8b38d609e32ff1",
+      "target": "d960e8661de78354343c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f6664f8b38d609e32ff1",
+      "target": "42799c603ef95411c3ed",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f6664f8b38d609e32ff1",
+      "target": "1b2c7808896263c5c401",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f6664f8b38d609e32ff1",
+      "target": "a64125a7626fba00620c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f6664f8b38d609e32ff1",
+      "target": "862cefda7636e7e12d2d",
+      "type": "NoFilter"
+    }
+  ]
+}

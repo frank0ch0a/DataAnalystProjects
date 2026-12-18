@@ -1,0 +1,24 @@
+/// One registered Premier League club.
+table dim_teams
+	lineageTag: 72676eef-13a9-54b2-95e5-3160b2084de3
+
+	/// Stable warehouse team identifier.
+	column team_id
+		dataType: string
+		lineageTag: 9d079d58-343f-54fc-ac9b-ab564c7c4cd6
+		summarizeBy: none
+		sourceColumn: team_id
+		isHidden
+		isKey
+
+	/// OpenFootball club display name.
+	column team_name
+		dataType: string
+		lineageTag: afd39915-67da-5b2a-ad9b-f063d86973d6
+		summarizeBy: none
+		sourceColumn: team_name
+
+	partition dim_teams = m
+		mode: import
+		source =
+			ReadAnalytics("dim_teams", {{"team_id", "string"}, {"team_name", "string"}})

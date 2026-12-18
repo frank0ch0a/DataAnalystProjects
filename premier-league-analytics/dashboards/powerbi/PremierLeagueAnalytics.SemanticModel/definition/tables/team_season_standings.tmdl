@@ -1,0 +1,81 @@
+/// One club and season with the shared SQL standings and full-snapshot totals.
+table team_season_standings
+	lineageTag: 3c3189c9-c1be-5b21-b2f2-211148443dc9
+	isHidden
+
+	/// Season key from the SQL standings view.
+	column season_id
+		dataType: string
+		lineageTag: d4f91d34-766c-5d1d-82d3-ccb8e1b44e7c
+		summarizeBy: none
+		sourceColumn: season_id
+		isHidden
+
+	/// Club key from the SQL standings view.
+	column team_id
+		dataType: string
+		lineageTag: 513a16a5-bcd1-52b4-a197-84ba4cef1383
+		summarizeBy: none
+		sourceColumn: team_id
+		isHidden
+
+	/// Scored club appearances in the full season snapshot.
+	column matches_played
+		dataType: int64
+		lineageTag: 8867714c-13dc-5648-ac8b-16c669724a57
+		summarizeBy: none
+		sourceColumn: matches_played
+		isHidden
+
+	/// Sporting points in the full season snapshot.
+	column points
+		dataType: int64
+		lineageTag: ba4514a9-9653-5ac1-bcb2-67e36f14b6a5
+		summarizeBy: none
+		sourceColumn: points
+		isHidden
+
+	/// Club goals in the full season snapshot.
+	column goals_for
+		dataType: int64
+		lineageTag: d5139bf9-a95d-5776-8dfa-0efa471db628
+		summarizeBy: none
+		sourceColumn: goals_for
+		isHidden
+
+	/// Goals conceded in the full season snapshot.
+	column goals_against
+		dataType: int64
+		lineageTag: 22c76bf7-a050-5f79-bcc7-75ad0948fce5
+		summarizeBy: none
+		sourceColumn: goals_against
+		isHidden
+
+	/// Goals for minus goals against in the full season snapshot.
+	column goal_difference
+		dataType: int64
+		lineageTag: c666cab6-8ec9-5b42-97bd-f85974990b26
+		summarizeBy: none
+		sourceColumn: goal_difference
+		isHidden
+
+	/// SQL RANK by sporting points, goal difference, then goals for. Ties share a position.
+	column league_position
+		dataType: int64
+		lineageTag: 6bf7e534-169b-5292-af5e-79bf7fb3baba
+		summarizeBy: none
+		sourceColumn: league_position
+		isHidden
+
+	/// True if all expected results are available for the season.
+	column results_complete
+		dataType: boolean
+		lineageTag: 08153a78-3ad5-579b-8cd9-10fa7719c674
+		summarizeBy: none
+		sourceColumn: results_complete
+		isHidden
+
+	partition team_season_standings = m
+		mode: import
+		source =
+			ReadAnalytics("team_season_standings", {{"season_id", "string"}, {"team_id", "string"}, {"matches_played", "int64"}, {"points", "int64"}, {"goals_for", "int64"}, {"goals_against", "int64"}, {"goal_difference", "int64"}, {"league_position", "int64"}, {"results_complete", "boolean"}})

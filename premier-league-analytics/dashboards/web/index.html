@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Premier League fixtures, results and club performance across seasons.">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; connect-src 'self'">
+  <title>Premier League Analytics</title>
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/echarts@6.0.0/dist/echarts.min.js"
+    integrity="sha384-F07Cpw5v8spSU0H113F33m2NQQ/o6GqPTnTjf45ssG4Q6q58ZwhxBiQtIaqvnSpR"
+    crossorigin="anonymous"></script>
+  <script type="module" src="assets/js/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#league" aria-label="Premier League Analytics, league overview">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Premier League<small>Analytics</small></span>
+      </a>
+      <nav class="navigation" aria-label="Dashboard sections">
+        <a href="#league" data-page="league" aria-current="page"><span class="nav-icon icon-grid" aria-hidden="true"></span>League Overview</a>
+        <a href="#team" data-page="team"><span class="nav-icon icon-team" aria-hidden="true"></span>Team Performance</a>
+        <a href="#venue" data-page="venue"><span class="nav-icon icon-venue" aria-hidden="true"></span>Home vs Away</a>
+        <a href="#history" data-page="history"><span class="nav-icon icon-history" aria-hidden="true"></span>Historical Analysis</a>
+        <a href="#meetings" data-page="meetings"><span class="nav-icon icon-meetings" aria-hidden="true"></span>Head-to-Head</a>
+      </nav>
+      <div class="sidebar-footer">
+        <p>Francisco Ochoa</p>
+        <a href="https://github.com/frank0ch0a/DataAnalystProjects/tree/main/premier-league-analytics">Project repository <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+    <main id="main" class="main" tabindex="-1">
+      <header class="topbar">
+        <div class="source-line"><span class="status-dot" aria-hidden="true"></span><span id="source-status">OpenFootball data</span></div>
+        <button type="button" class="quiet-button theme-button" id="theme" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">◐</span><span>Dark mode</span></button>
+      </header>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="pitch" aria-hidden="true"><i></i></div>
+        <div class="hero-copy">
+          <p id="hero-context" class="hero-context">Premier League</p>
+          <h1 id="page-title" tabindex="-1">League Overview</h1>
+          <p id="page-description">Results, scoring trends and calculated standings.</p>
+        </div>
+        <div class="hero-meta">
+          <span id="coverage-badge" hidden></span>
+          <p id="coverage-detail"></p>
+        </div>
+      </section>
+      <section aria-label="Dashboard filters" class="filters" id="filters" hidden></section>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="dashboard" aria-busy="true"></div>
+      <footer class="footer">
+        <p>Data from <a href="https://github.com/openfootball/football.json">OpenFootball</a> · Results and standings are calculated from the available scores.</p>
+        <p>Independent portfolio project by Francisco Ochoa. No official affiliation with the Premier League or ESPN.</p>
+        <p class="mobile-link"><a href="https://github.com/frank0ch0a/DataAnalystProjects/tree/main/premier-league-analytics">Project repository</a></p>
+      </footer>
+      <noscript><p class="feedback">Enable JavaScript to use the dashboard filters and charts.</p></noscript>
+    </main>
+  </div>
+</body>
+</html>

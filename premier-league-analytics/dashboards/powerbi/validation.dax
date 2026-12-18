@@ -1,0 +1,73 @@
+// 2025/26: 380 scored matches, 760 appearances, 1,045 goals and 2.75 goals/match.
+EVALUATE
+CALCULATETABLE(
+    ROW(
+        "Matches", [Total Matches],
+        "Appearances", [Total Team Appearances],
+        "Goals", [Total Goals Scored],
+        "Goals per match", [Average Goals per Match]
+    ),
+    dim_season[season_id] = "2025-26"
+)
+
+// 2026/27: 50 scored, 141 goals, coverage 50/380, cutoff 2026-09-20.
+EVALUATE
+CALCULATETABLE(
+    ROW(
+        "Matches", [Total Matches],
+        "Goals", [Total Goals Scored],
+        "Coverage", [Scored Coverage],
+        "Cutoff", [Last Scored Date],
+        "Status", [Season Status]
+    ),
+    dim_season[season_id] = "2026-27"
+)
+
+// Arsenal FC, 2025/26 home matches through December 31: 10 matches, 28 points.
+// The full-season rank (1), last-five points (15) and points change (+11) hold.
+EVALUATE
+CALCULATETABLE(
+    ROW(
+        "Matches", [Total Matches],
+        "Points", [Total Points],
+        "Rank", [League Position],
+        "Last five points", [Last Five Matches Points],
+        "Season points change", [Season-over-Season Performance]
+    ),
+    dim_teams[team_name] = "Arsenal FC",
+    dim_season[season_id] = "2025-26",
+    dim_venue[venue] = "Home",
+    dim_date[full_date] <= DATE(2025, 12, 31)
+)
+
+// Arsenal FC versus Chelsea FC: 7 meetings, 4 wins, 3 draws, 0 losses, goals 14:6.
+EVALUATE
+CALCULATETABLE(
+    ROW(
+        "Matches", [H2H Matches],
+        "Wins", [H2H Wins],
+        "Draws", [H2H Draws],
+        "Losses", [H2H Losses],
+        "Goals for", [H2H Goals Scored],
+        "Goals against", [H2H Goals Conceded]
+    ),
+    dim_teams[team_name] = "Arsenal FC",
+    dim_opponent[team_name] = "Chelsea FC"
+)
+
+// Empty date range within partial 2026/27: 0 matches, 0 goals, blank goals/match.
+EVALUATE
+CALCULATETABLE(
+    ROW("Matches", [Total Matches], "Goals", [Total Goals Scored], "Rate", [Average Goals per Match]),
+    dim_season[season_id] = "2026-27",
+    dim_date[full_date] > DATE(2026, 9, 20)
+)
+
+// Incomplete season and identical head-to-head roles both return blank.
+EVALUATE
+CALCULATETABLE(
+    ROW("Points change", [Season-over-Season Performance], "H2H matches", [H2H Matches]),
+    dim_season[season_id] = "2026-27",
+    dim_teams[team_name] = "Arsenal FC",
+    dim_opponent[team_name] = "Arsenal FC"
+)
