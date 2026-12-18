@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0–5 are `COMPLETED`. Git verified the Stage 5 manual commit `f313a94100796073bf63e40f560f3e001dbe120f` (`feat: implement transactional PostgreSQL ETL loading`). Stage 5 is the latest verified commit. Stage 6 is `READY_FOR_MANUAL_COMMIT`.
+Updated 2026-12-18 (America/Montevideo). Stages 0–6 are `COMPLETED`. Git verified the Stage 6 manual commit `7af59c9bf5484fd2338045fa7c0da64ca96eba9d` (`feat: add SQL analytics views and KPI validation`). Stage 6 is the latest verified commit. Stage 7 is `READY_FOR_MANUAL_COMMIT`.
 
 ## Stage 0 audit
 
@@ -59,8 +59,8 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | 3 — Data Transformation and Quality | COMPLETED | Five typed CSV schemas, reproducible bundle and manifest, quality tests and verified manual commit. |
 | 4 — PostgreSQL Infrastructure | COMPLETED | PostgreSQL 16.16, tested schema, keys and CSV contract. Manual commit verified. |
 | 5 — ETL Loading | COMPLETED | Psycopg load, verified repeatability, rollback, provenance and manual commit. |
-| 6 — SQL Analytics | READY_FOR_MANUAL_COMMIT | Nine views, 13 query examples and lookup plan, synthetic window and edge-case tests, reconciliation to all four seasons. |
-| 7 — Business Analysis | NOT_STARTED | Requirements, rules, KPI definitions, data dictionary, traceability and acceptance scenarios. |
+| 6 — SQL Analytics | COMPLETED | Nine views, query pack, synthetic edge cases, reconciliation to four seasons and verified manual commit. |
+| 7 — Business Analysis | READY_FOR_MANUAL_COMMIT | 13 requirements, seven rules, 23 KPIs, 14 acceptance scenarios, traceability and a verified warehouse dictionary. |
 | 8 — Dashboard Data Export | NOT_STARTED | Validated, versioned JSON and CSV contracts with coverage and refresh metadata. |
 | 9 — Interactive Web Dashboard | NOT_STARTED | Five sections with tested filters, KPI, downloads, responsive and failure states. |
 | 10 — CI/CD and GitHub Pages | NOT_STARTED | Rebuild from a fresh service, publish approved artifacts after authorization and verify the public URL. |
@@ -163,8 +163,22 @@ Power BI CSV, Power Query, TMDL, PBIR, PBIP, static validation and Desktop verif
 | Independent Python aggregation of the four existing OpenFootball captures | Reconciled matches, W/D/L, goals and points for all 80 club-season standings rows against PostgreSQL. |
 | `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .` and scoped `git diff --check` | Passed. The isolated test container stopped with its volume retained. |
 
+## Stage 7 Business Analysis
+
+- Created [business requirements](business_requirements.md), the [data dictionary](data_dictionary.md), the [technical decisions log](technical_decisions.md) and the [learning log](learning_log.md). Updated this ledger. The stage covers the project case, personas, scope, 13 functional/nonfunctional requirements, seven business rules, 23 KPI definitions, per-section filter policy, 14 acceptance scenarios, the release process and traceability into SQL and planned Power BI/web features.
+- Verified the data contract against the database as built. Required comparison filters leave published season rank intact. A narrower venue or date filter applies only to the relevant match metrics. Web CSV download scope is the filtered and sorted active table. These are presentation acceptance criteria for stages ahead. The warehouse still covers three complete seasons and one partial season, with 50 scored fixtures for 2026/27 through 2026-09-20.
+- This stage made no code or data changes. JavaScript parity, web acceptance, Power BI measures and Desktop refresh, and initial public deployment remain pending. The matrix records the implemented SQL evidence and the future test conditions without claiming execution on other surfaces.
+
+| Stage 7 verification | Result |
+| --- | --- |
+| `git log -4`, `git show --format= --name-status HEAD`, `git show --format= --check HEAD` | Stage 6 manual commit contained the seven planned files and passed the whitespace check. |
+| Python document consistency check | All 13 requirement IDs, 23 KPI IDs, 14 acceptance cases, nine SQL view references and local documentation links resolved. |
+| Psycopg queries against `information_schema`, `v_league_kpis`, `v_league_standings` and `v_team_season_comparison` | All six tables and 45 columns matched documented data types and nullability. Verified AC-01, AC-02, AC-03 and the partial-season condition in AC-07 against the loaded snapshot. |
+| `PLA_TEST_POSTGRES=1 python -B -m pytest -p no:cacheprovider` | 39 passed, including the existing analytical and rollback tests. The test container was stopped and its volume retained. |
+| Scoped `git diff --check` and documentation whitespace check | Passed. |
+
 ## Handoff
 
-- The Stage 6 commit is unconfirmed. From the project directory, use `git add -- sql/views.sql sql/queries.sql sql/analytics_validation.sql tests/integration/test_sql_analytics.py docs/sql_analytics.md docs/postgresql.md docs/implementation_status.md`.
-- Suggested manual commit message: `feat: add SQL analytics views and KPI validation`.
-- After owner confirmation, verify the commit. Start Stage 7 by translating the verified view contracts into business requirements, KPI definitions, a data dictionary and acceptance tests.
+- The Stage 7 commit is unconfirmed. From the project directory, use `git add -- docs/business_requirements.md docs/data_dictionary.md docs/technical_decisions.md docs/learning_log.md docs/implementation_status.md`.
+- Suggested manual commit message: `docs: document business requirements and analytical KPIs`.
+- After owner confirmation, verify the commit. Begin Stage 8 with versioned export contracts for static web data and dimensional Power BI CSVs, including coverage, source revision and equivalent-filter reference KPI checks.

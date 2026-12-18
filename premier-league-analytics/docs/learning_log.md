@@ -1,0 +1,14 @@
+# Project concepts and review log
+
+This log records concepts applied by the project and links to implementation evidence.
+
+| Stage | Concepts applied | Where to study the implementation |
+| --- | --- | --- |
+| 0–1 | Environment isolation, direct and transitive dependencies, config from process variables and repository hygiene. | [Setup](setup.md) and [implementation history](implementation_status.md). |
+| 2 | HTTP sessions, timeouts, bounded retries, immutable revisions and byte-preserving local snapshots. | [Extraction client](../src/extract/openfootball.py) and [source contract](api_reference.md). |
+| 3 | Deterministic keys, nullable scores, typed rows, duplicate detection and reproducible CSV manifests. | [Transformer](../src/transform/openfootball.py) and [quality rules](data_quality.md). |
+| 4–5 | Fixture versus team grain, constraints, COPY staging, transactional UPSERT and rollback. | [DDL](../sql/schema.sql), [loader](../src/load/postgres.py) and [ETL runbook](pipeline.md). |
+| 6 | Grouped aggregation versus window functions, ranking ties, explicit rolling frames and comparable season deltas. | [SQL examples](../sql/queries.sql), [views](../sql/views.sql) and [analytics guide](sql_analytics.md). |
+| 7 | Stakeholder requirements, denominator and filter definitions, data dictionary, traceability and evidence status. | [Business requirements](business_requirements.md) and [data dictionary](data_dictionary.md). |
+
+For a portfolio walkthrough, follow one scored fixture from its source record through the two team perspectives, then explain the denominator used by a league KPI. Compare the 11-point cumulative result and eight-point recent-form result in AC-04. The [traceability matrix](business_requirements.md#traceability) identifies the future Power BI measures and the cases still awaiting presentation-layer verification.
