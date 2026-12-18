@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0–7 are `COMPLETED`. Git verified the Stage 7 manual commit `7e508c9cfb18f9a8d472779b59dc835c0f487ade` (`docs: document business requirements and analytical KPIs`). Stage 7 is the latest verified commit. Stage 8 is `READY_FOR_MANUAL_COMMIT`.
+Updated 2026-12-18 (America/Montevideo). Stages 0–8 are `COMPLETED`. Git verified the Stage 8 manual commit `fa2d6e8cec8a21fef76b523491b6809b6f401bb6` (`feat: export versioned web and Power BI dashboard data`). Stage 8 is the latest verified commit. Stage 9 is `READY_FOR_MANUAL_COMMIT`.
 
 ## Stage 0 audit
 
@@ -61,8 +61,8 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | 5 — ETL Loading | COMPLETED | Psycopg load, verified repeatability, rollback, provenance and manual commit. |
 | 6 — SQL Analytics | COMPLETED | Nine views, query pack, synthetic edge cases, reconciliation to four seasons and verified manual commit. |
 | 7 — Business Analysis | COMPLETED | 13 requirements, 23 KPIs, 14 acceptance scenarios, verified dictionary and manual commit. |
-| 8 — Dashboard Data Export | READY_FOR_MANUAL_COMMIT | Validated JSON and six Power BI CSVs share a release ID, covered four seasons, and matched SQL totals and a filtered KPI case. |
-| 9 — Interactive Web Dashboard | NOT_STARTED | Five sections with tested filters, KPI, downloads, responsive and failure states. |
+| 8 — Dashboard Data Export | COMPLETED | Versioned JSON and six CSVs match SQL. Manual commit verified. |
+| 9 — Interactive Web Dashboard | READY_FOR_MANUAL_COMMIT | Five local sections, metric parity, filters, data loading and errors, CSV, keyboard, responsive layout and two themes. |
 | 10 — CI/CD and GitHub Pages | NOT_STARTED | Rebuild from a fresh service, publish approved artifacts after authorization and verify the public URL. |
 | 11 — Power BI Project | NOT_STARTED | PBIP, PBIR, TMDL, M and DAX delivered with schema and KPI evidence. Record Windows validation or documented fallback. |
 | 12 — Final QA and Portfolio Documentation | NOT_STARTED | Reproduction, security, performance, cross-surface KPI and delivery checks with unresolved items recorded. |
@@ -192,8 +192,22 @@ Power BI CSV export is verified. Power Query, TMDL, PBIR, PBIP, report-level sta
 | `PLA_TEST_POSTGRES=1 python -B -m pytest -p no:cacheprovider` | 42 passed, including the synthetic export parity scenario. The isolated container stopped after testing and its volume remained available. |
 | `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .`, scoped `git diff --check` | Passed. |
 
+## Stage 9 interactive web dashboard
+
+- Created `dashboards/web/index.html`, `dashboards/web/assets/css/dashboard.css` and six ES modules under `dashboards/web/assets/js/` (`app.mjs`, `charts.mjs`, `components.mjs`, `data.mjs`, `metrics.mjs` and `views.mjs`). Added Node metric tests and Playwright browser tests under `tests/web/`. Created [the web dashboard guide](web_dashboard.md) and updated the learning log, technical decisions and this ledger. The owner's existing script edits remain outside the stage.
+- Built League Overview, Team Performance, Home vs Away, Historical Analysis and Head-to-Head. Used the versioned manifest, on-demand season requests and Apache ECharts 6.0.0 with an integrity-pinned CDN URL. The static tables remain usable if the chart dependency fails. The application has sortable tables, scoped CSV downloads, keyboard navigation, source and coverage metadata, and light and dark layouts. Ranking and window logic follow the Stage 7 business rules.
+- The local application uses the four-season Stage 8 release. The active 2026/27 snapshot still contains 50 results through 2026-09-20. Public deployment, GitHub Pages verification and Power BI Desktop validation remain pending.
+
+| Stage 9 verification | Result |
+| --- | --- |
+| `git log -4`, `git show --format= --name-status HEAD`, `git show --format= --check HEAD` | Stage 8 manual commit had the 13 expected files and no whitespace errors. |
+| `node --test tests/web/metrics.test.mjs`, `node --check dashboards/web/assets/js/*.mjs` (per module) | Five metric tests passed, with valid syntax for all six modules. |
+| `python3 -m http.server 8769 --bind 127.0.0.1 --directory dashboards/web`, then `node --test tests/web/dashboard.browser.test.mjs` with local preview URL, Playwright 1.58.2 and Chrome | Two browser scenarios passed. Checked five sections, the 2025/26 league total, Arsenal home filter parity at 10 matches and 28 points, scope of CSV downloads, numeric sort, team search, head-to-head orientation, recovery from 503, chart fallback, keyboard focus and 390px mobile width. |
+| Manual review of browser screenshots | Reviewed desktop standings and chart and the dark-theme mobile venue view. |
+| `python -B -m pytest -p no:cacheprovider` | 39 passed and three database-dependent tests skipped. This stage used the already verified static data export. |
+
 ## Handoff
 
-- The Stage 8 commit is unconfirmed. From the project directory, use `git add -- .env.example .gitignore src/export/__init__.py src/export/dashboard_exporter.py src/pipeline.py tests/test_dashboard_exporter.py tests/integration/test_dashboard_exports.py docs/dashboard_exports.md docs/pipeline.md docs/data_dictionary.md docs/technical_decisions.md docs/learning_log.md docs/implementation_status.md`.
-- Suggested manual commit message: `feat: export versioned web and Power BI dashboard data`.
-- After owner confirmation, verify the commit. Start Stage 9 by building the static dashboard against `dashboards/web/data/manifest.json` and testing KPI and filter parity, empty states and CSV downloads before deployment.
+- The Stage 9 commit is unconfirmed. From the project directory, use `git add -- dashboards/web/index.html dashboards/web/assets/css/dashboard.css dashboards/web/assets/js/app.mjs dashboards/web/assets/js/charts.mjs dashboards/web/assets/js/components.mjs dashboards/web/assets/js/data.mjs dashboards/web/assets/js/metrics.mjs dashboards/web/assets/js/views.mjs tests/web/metrics.test.mjs tests/web/dashboard.browser.test.mjs docs/web_dashboard.md docs/learning_log.md docs/technical_decisions.md docs/implementation_status.md`.
+- Suggested manual commit message: `feat: build interactive Premier League analytics dashboard`.
+- After owner confirmation, verify the commit. Stage 10 begins with the Git repository root and authorized GitHub Pages settings. Package only the app and the active web data release, add independent CI and refresh workflows, and keep first publication gated on explicit approval.
