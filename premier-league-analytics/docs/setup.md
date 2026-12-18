@@ -22,4 +22,4 @@ set -a
 set +a
 ```
 
-Source only environment files that you control. Keep local environment files and downloaded or generated data outside Git. The root `fetch_teams.py` file is the historical prototype. Stage 2 will implement the modular extraction entry point after the source decision.
+Source only environment files that you control. Keep local environment files and downloaded or generated data outside Git. Run `python -m src.extract` to fetch the pinned OpenFootball dataset. See [the source contract and verified coverage](api_reference.md) for options and data freshness. The root `fetch_teams.py` file is the historical ESPN prototype.

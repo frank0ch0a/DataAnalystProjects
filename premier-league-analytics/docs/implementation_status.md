@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stage 1 is `READY_FOR_MANUAL_COMMIT`. The owner confirmed the Stage 0 commit. Git verified `6af0b4ed87892d33604cdf533b2998193e26816c` (`docs: record repository audit and implementation roadmap`), which adds only this ledger. This is the latest verified commit.
+Updated 2026-12-18 (America/Montevideo). Stages 0 and 1 are `COMPLETED`. The owner confirmed both manual commits. Git verified the Stage 0 commit `6af0b4ed87892d33604cdf533b2998193e26816c` and the Stage 1 commit `20122f87fd1089167fa99c5b8a93b1609df88a23` (`chore: configure project foundation and development environment`). Stage 1 is the latest verified commit. The owner authorized OpenFootball in place of ESPN for Stage 2, which is `READY_FOR_MANUAL_COMMIT`.
 
 ## Stage 0 audit
 
@@ -54,8 +54,8 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | Stage | Status | Exit evidence |
 | --- | --- | --- |
 | 0 — Repository Audit | COMPLETED | Audit and ledger committed manually and verified. Open data and infrastructure questions remain documented. |
-| 1 — Project Foundation | READY_FOR_MANUAL_COMMIT | Clean dependency install on Python 3.15.2, environment and logging tests, Git exclusions, lint and format checks. |
-| 2 — ESPN Data Extraction | NOT_STARTED | Authorized source selected, response contracts and coverage verified, error handling and safe snapshots tested offline. |
+| 1 — Project Foundation | COMPLETED | Clean install on Python 3.15.2, four tests, Git exclusions and lint and format checks. Manual commit verified. |
+| 2 — OpenFootball Data Extraction | READY_FOR_MANUAL_COMMIT | Four source files verified and saved, three complete result seasons and one partial season, cache replay and offline tests passed. |
 | 3 — Data Transformation and Quality | NOT_STARTED | Typed CSV schemas and tests for invalid, missing and duplicate inputs. |
 | 4 — PostgreSQL Infrastructure | NOT_STARTED | PostgreSQL runs locally with tested schema, indexes, keys and constraints. |
 | 5 — ETL Loading | NOT_STARTED | CLI and transactional batch load verified by consecutive idempotent runs. |
@@ -85,8 +85,25 @@ Power BI CSV, Power Query, TMDL, PBIR, PBIP, static validation and Desktop verif
 | `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .` | Passed after fixing new-code import classification and formatting. |
 | `git check-ignore -v` and a separate `git check-ignore -- .env.example` | Verified ignored local secrets, raw/processed data, venv and metadata. The example file is eligible for staging. |
 
+## Stage 2 OpenFootball extraction
+
+- Added `src/extract/__init__.py`, `src/extract/__main__.py`, `src/extract/openfootball.py`, `tests/test_openfootball.py` and `docs/api_reference.md`. Updated `requirements.txt`, `docs/setup.md` and this ledger. Pinned urllib3 as a direct dependency because the client uses its retry policy. The owner's legacy script is outside this delivery.
+- The OpenFootball contract, license, source URL, provenance and coverage are documented in [the source reference](api_reference.md). The pinned revision is `254520874b77d916d77ce64888e7889963b4efc6`. From 2023/24 through 2025/26, all 380 fixtures per season have scores. For 2026/27, 50 of 380 have scores, with the latest scored fixture on 2026-09-20. A hundred unscored entries are dated before the retrieval day. Label that season as partial and retain nulls. Names are the only source-team identifiers verified, so identity mapping and match keys remain Stage 3 work. ESPN data and protected media remain outside public exports.
+- The client uses immutable revision URLs and caches by revision and season. Validation precedes atomic replacement. A GitHub network attempt failed under sandbox DNS, then the authorized retry succeeded. The raw captures are ignored by Git. Stage 3 can use them offline, and a clean checkout can reproduce them from the pinned source.
+
+| Stage 2 verification | Result |
+| --- | --- |
+| Query the GitHub API for the public revision and GET the four pinned raw URLs | Four HTTP 200 responses. Audited fixture counts, distinct pairings, rosters and score formats. |
+| `PLA_RAW_DIR=data/raw python -B -m src.extract` | Passed live on Python 3.15.2. Wrote four snapshots. |
+| Repeat `PLA_RAW_DIR=data/raw python -B -m src.extract` in the network-restricted environment | Passed for all four seasons through the local cache. |
+| Compute SHA-256 of local captures and compare to live probe | Four exact matches. |
+| `python -B -m src.extract --help` | Passed. |
+| `python -B -m pytest -p no:cacheprovider` | 22 passed, including 18 new offline extraction cases. |
+| `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .`, `python -m pip check` | Passed in the temporary development venv. |
+| Database, Power BI and web integration | Not applicable to extraction. Existing deployment and validation states are unchanged. |
+
 ## Handoff
 
-- The Stage 1 commit is unconfirmed. From the project directory, use `git add -- .gitignore .env.example pyproject.toml requirements.txt requirements-dev.txt src/__init__.py src/config.py src/logging_config.py tests/test_foundation.py docs/setup.md docs/implementation_status.md`.
-- Suggested manual commit message: `chore: configure project foundation and development environment`.
-- After owner confirmation, verify the commit. The first step of Stage 2 is to resolve the documented source gate with the owner, then verify actual contracts and coverage for the permitted source before implementing the extraction client. Initial public deployment still requires owner authorization in Stage 10.
+- The Stage 2 commit is unconfirmed. From the project directory, use `git add -- requirements.txt src/extract/__init__.py src/extract/__main__.py src/extract/openfootball.py tests/test_openfootball.py docs/api_reference.md docs/setup.md docs/implementation_status.md`.
+- Suggested manual commit message: `feat: extract Premier League data from OpenFootball`.
+- After the owner confirms the commit, verify it. Begin Stage 3 with the two observed score formats and stable club and fixture identity across seasons. Carry the current-season coverage limitation into the processed datasets and dashboard metadata.
