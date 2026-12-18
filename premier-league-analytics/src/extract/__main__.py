@@ -9,8 +9,7 @@ from src.extract.openfootball import (
     DEFAULT_REVISION,
     DEFAULT_SEASONS,
     ExtractionError,
-    create_session,
-    extract_season,
+    extract_batch,
 )
 from src.logging_config import configure_logging
 
@@ -33,23 +32,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         settings = Settings.from_env()
         configure_logging(settings.log_level)
-        with create_session() as session:
-            for season in dict.fromkeys(args.season or DEFAULT_SEASONS):
-                coverage = extract_season(
-                    session,
-                    settings.raw_dir,
-                    season,
-                    args.revision,
-                    refresh=args.refresh,
-                )
-                LOGGER.info(
-                    "%s: %d fixtures, %d teams, %d with a full-time score, latest scored date %s",
-                    season,
-                    coverage.fixtures,
-                    coverage.teams,
-                    coverage.scored_fixtures,
-                    coverage.latest_scored_date,
-                )
+        extract_batch(
+            settings.raw_dir,
+            args.season or DEFAULT_SEASONS,
+            args.revision,
+            refresh=args.refresh,
+        )
     except (ExtractionError, OSError, ValueError) as exc:
         LOGGER.error("%s", exc)
         return 1

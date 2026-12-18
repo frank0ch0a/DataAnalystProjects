@@ -7,7 +7,7 @@ import pytest
 
 from src.config import Settings
 from src.extract.openfootball import DEFAULT_REVISION, snapshot_path
-from src.transform.__main__ import build_dataset
+from src.transform.csv_bundle import build_dataset
 from src.transform.openfootball import QualityError, calendar, club, transform_season
 
 SEASON = "2022-23"

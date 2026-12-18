@@ -86,4 +86,21 @@ CREATE TABLE IF NOT EXISTS analytics.fact_team_matches (
     )
 );
 
+CREATE TABLE IF NOT EXISTS analytics.etl_season_loads (
+    season_id text PRIMARY KEY REFERENCES analytics.dim_season,
+    source_revision text NOT NULL CHECK (source_revision ~ '^[0-9a-f]{40}$'),
+    bundle_sha256 text NOT NULL CHECK (bundle_sha256 ~ '^[0-9a-f]{64}$'),
+    fixtures_loaded integer NOT NULL CHECK (fixtures_loaded > 0),
+    scored_fixtures integer NOT NULL CHECK (scored_fixtures BETWEEN 0 AND fixtures_loaded),
+    latest_scored_date date,
+    results_complete boolean NOT NULL,
+    loaded_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
+    CONSTRAINT etl_season_loads_score_date CHECK (
+        (scored_fixtures = 0) = (latest_scored_date IS NULL)
+    ),
+    CONSTRAINT etl_season_loads_complete_scores CHECK (
+        NOT results_complete OR scored_fixtures = fixtures_loaded
+    )
+);
+
 COMMIT;

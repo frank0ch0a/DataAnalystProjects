@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stages 0–3 are `COMPLETED` and their manual commits are confirmed. Git verified `6af0b4ed87892d33604cdf533b2998193e26816c` (Stage 0), `20122f87fd1089167fa99c5b8a93b1609df88a23` (Stage 1), `202f70bb76a33ed024f27faefa8a48f86ecc9921` (Stage 2) and `c3a582e610ed0f511cb9dd95cd0b4e09790ae92f` (Stage 3, `feat: implement OpenFootball transformation and quality validation`). Stage 3 is the latest verified commit. Stage 4 is `READY_FOR_MANUAL_COMMIT`.
+Updated 2026-12-18 (America/Montevideo). Stages 0–4 are `COMPLETED`. Git verified the Stage 4 manual commit `8461182ddb1be5d618640dc811e41343e985f4a1` (`feat: add PostgreSQL infrastructure and dimensional model`). Stage 4 is the latest verified commit. Stage 5 is `READY_FOR_MANUAL_COMMIT`.
 
 ## Stage 0 audit
 
@@ -57,8 +57,8 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 | 1 — Project Foundation | COMPLETED | Clean install on Python 3.15.2, four tests, Git exclusions and lint and format checks. Manual commit verified. |
 | 2 — OpenFootball Data Extraction | COMPLETED | Four source files verified and saved, three complete result seasons and one partial season, cache replay and offline tests passed. Manual commit verified. |
 | 3 — Data Transformation and Quality | COMPLETED | Five typed CSV schemas, reproducible bundle and manifest, quality tests and verified manual commit. |
-| 4 — PostgreSQL Infrastructure | READY_FOR_MANUAL_COMMIT | PostgreSQL 16.16 healthy in an isolated Compose project, tested schema, indexes, keys, constraints and verified CSV contract. |
-| 5 — ETL Loading | NOT_STARTED | CLI and transactional batch load verified by consecutive idempotent runs. |
+| 4 — PostgreSQL Infrastructure | COMPLETED | PostgreSQL 16.16, tested schema, keys and CSV contract. Manual commit verified. |
+| 5 — ETL Loading | READY_FOR_MANUAL_COMMIT | Psycopg pipeline, repeatable upserts, incremental updates, per-season provenance and verified transaction rollback. |
 | 6 — SQL Analytics | NOT_STARTED | SQL views validated against business formulas and expected results. |
 | 7 — Business Analysis | NOT_STARTED | Requirements, rules, KPI definitions, data dictionary, traceability and acceptance scenarios. |
 | 8 — Dashboard Data Export | NOT_STARTED | Validated, versioned JSON and CSV contracts with coverage and refresh metadata. |
@@ -132,8 +132,24 @@ Power BI CSV, Power Query, TMDL, PBIR, PBIP, static validation and Desktop verif
 | `pg_dump --schema-only`, `docker compose ... stop`, restart with `up -d --wait` and query `to_regclass` | Dump contained five tables. The schema persisted across the restart with zero retained test rows. Final container state stopped. |
 | `python -B -m pytest -p no:cacheprovider`, `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .` | 33 Python tests passed, lint and formatting passed. |
 
+## Stage 5 transactional ETL loading
+
+- Created `src/pipeline.py`, `src/load/__init__.py`, `src/load/bundle.py`, `src/load/postgres.py`, `src/transform/csv_bundle.py`, `tests/test_pipeline.py`, `tests/integration/test_postgres_loader.py` and `docs/pipeline.md`. Refactored the extraction and transformation entry points to share the batch functions. Updated `requirements.txt`, `sql/schema.sql`, `tests/test_transform.py`, `docs/setup.md`, `docs/postgresql.md` and this ledger. Existing owner edits in `fetch_teams.py` remain outside the commit.
+- Pinned Psycopg with its binary package at 3.3.10. Connection parameters come from the environment. The loader authenticates over TCP, verifies bundle digests, copies into temporary tables and uses ordered set-based upserts. It checks staged and warehouse integrity in one transaction and serializes pipeline writes with a transaction advisory lock. Named season provenance stores revision, bundle digest, completeness, latest score and load time. See [the ETL runbook](pipeline.md) for decisions, CLI modes and operation.
+- A selected season can gain scores or receive corrected scores. A bundle that would remove a known fixture or score is rejected. The stage supports extract-only, transform-only, load-only, full and offline runs. Export-only is deferred to Stage 8. No Docker production database or owner credentials were used.
+- The isolated PostgreSQL 16.16 database contains 1,520 actual fixtures, 2,380 team rows and four provenance records. The integration fixture uses a synthetic season that was rolled back. The test instance is stopped with its volume retained. Results coverage remains partial for 2026/27, with 50 scores through 2026-09-20. Power BI assets, runtime validation and web deployment remain pending.
+
+| Stage 5 verification | Result |
+| --- | --- |
+| `git log -5`, `git show --format= --name-status HEAD`, `git show --format= --check HEAD` | Verified the Stage 4 commit contained the 10 proposed files with no whitespace errors. |
+| `python -m pip install 'psycopg[binary]==3.3.10'`, `python -m pip check` | Package index unavailable in the sandbox. Authorized retry installed the pinned package on Python 3.15.2 and the final dependency check passed. |
+| `python -B -m src.pipeline --help`, `--extract-only --season 2025`, `--transform-only --season 2025` | Passed using the existing raw capture and the start-year shorthand. |
+| `python -B -m src.pipeline --offline` (twice), followed by `--load-only --bundle` on the same bundle | First load inserted 27 teams, 1,389 dates, four seasons, 1,520 fixtures and 2,380 team rows. Both repeats returned zero inserts or updates. PostgreSQL verification found four provenance rows and zero audit violations. |
+| `PLA_TEST_POSTGRES=1 python -B -m pytest -p no:cacheprovider` | 38 passed, including TCP integration for incremental scores, idempotency, incomplete and stale bundle rejection and rollback after a deliberately inconsistent score. |
+| `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .`, `git diff --check` scoped to Stage 5 files | Passed. |
+
 ## Handoff
 
-- The Stage 4 commit is unconfirmed. From the project directory, use `git add -- .env.example .gitignore docker-compose.yml sql/schema.sql sql/indexes.sql sql/validation.sql tests/integration/schema_smoke.sql docs/postgresql.md docs/setup.md docs/implementation_status.md`.
-- Suggested manual commit message: `feat: add PostgreSQL infrastructure and dimensional model`.
-- After the owner confirms the commit, verify it. Start Stage 5 by implementing Psycopg connection settings, a loader for manifest-verified bundles and a transactional quality check. Verify a repeated load against PostgreSQL before closing Stage 5.
+- The Stage 5 commit is unconfirmed. From the project directory, use `git add -- requirements.txt sql/schema.sql src/extract/__main__.py src/extract/openfootball.py src/transform/__main__.py src/transform/csv_bundle.py src/pipeline.py src/load/__init__.py src/load/bundle.py src/load/postgres.py tests/test_transform.py tests/test_pipeline.py tests/integration/test_postgres_loader.py docs/pipeline.md docs/setup.md docs/postgresql.md docs/implementation_status.md`.
+- Suggested manual commit message: `feat: implement transactional PostgreSQL ETL loading`.
+- After owner confirmation, verify the commit. Begin Stage 6 by using the four loaded seasons to define SQL views and validate KPI grain, points and coverage against the warehouse.

@@ -27,3 +27,5 @@ Source only environment files that you control. Keep local environment files and
 Run `python -m src.transform` to build the CSV bundle and manifest from the saved captures. See [the transformation and data-quality guide](data_quality.md) for output grains and rules.
 
 See [local PostgreSQL setup](postgresql.md) to create the warehouse with Docker Compose or a native PostgreSQL server.
+
+See [the ETL runbook](pipeline.md) to load a verified CSV bundle, run the pipeline offline or update selected seasons.

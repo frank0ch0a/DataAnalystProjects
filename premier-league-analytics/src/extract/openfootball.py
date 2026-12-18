@@ -3,6 +3,7 @@
 import json
 import logging
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -158,3 +159,21 @@ def extract_season(
             temporary_path.unlink(missing_ok=True)
     LOGGER.info("Saved OpenFootball snapshot for %s at %s", season, revision)
     return coverage
+
+
+def extract_batch(
+    raw_dir: Path, seasons: Iterable[str], revision: str, *, refresh: bool = False
+) -> None:
+    with create_session() as session:
+        for season in dict.fromkeys(seasons):
+            coverage = extract_season(
+                session, raw_dir, season, revision, refresh=refresh
+            )
+            LOGGER.info(
+                "%s: %d fixtures, %d teams, %d with a full-time score, latest scored date %s",
+                season,
+                coverage.fixtures,
+                coverage.teams,
+                coverage.scored_fixtures,
+                coverage.latest_scored_date,
+            )

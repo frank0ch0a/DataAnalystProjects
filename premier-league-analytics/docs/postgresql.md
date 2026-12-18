@@ -33,7 +33,7 @@ Get-Content -Raw sql/indexes.sql | docker compose exec -T postgres sh -c 'psql -
 
 - **psql.** Run `docker compose exec postgres sh -c 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` for the container client. An installed host client can use `psql -h 127.0.0.1 -p 55432 -U pla_local -d premier_league_analytics -W`.
 - **DBeaver Community.** Create a PostgreSQL connection. Select host `127.0.0.1`, port `55432`, and the database and credentials from `.env`. Test the connection and expand the `analytics` schema.
-- **Python.** Stage 5 will add Psycopg to the pipeline. Pass the `PLA_DB_HOST`, `PLA_DB_PORT`, `PLA_DB_NAME`, `PLA_DB_USER` and `PLA_DB_PASSWORD` values separately to its `connect(host=..., port=..., dbname=..., user=..., password=...)` call. Load the variables into the process environment before running Python.
+- **Python.** The Psycopg loader reads `PLA_DB_HOST`, `PLA_DB_PORT`, `PLA_DB_NAME`, `PLA_DB_USER` and `PLA_DB_PASSWORD` from the process environment. See the [ETL runbook](pipeline.md) for loading and integration tests.
 - **Power BI Desktop.** On Windows, select **Get Data → PostgreSQL database**, enter the reachable host and port as `server:port`, enter the database name, and authenticate with database credentials. The loopback address works when PostgreSQL is on the same Windows host. For a separate Windows machine, use the pipeline's CSV exports or an authorized secure connection to PostgreSQL. The macOS loopback binding is local to the Mac. [Microsoft PostgreSQL connector documentation](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)
 
 To create a local plain-SQL backup on Bash or Zsh, choose a new filename in the ignored `backups/` directory.
@@ -68,4 +68,4 @@ docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_
 docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < sql/validation.sql
 ```
 
-`validation.sql` should return zero rows. It audits the cross-row invariants that the table constraints do not enforce, including fixture membership, mirrored scores, exactly two rows per scored fixture, no appearances for unscored fixtures, and dates within the season. Stage 5 will run those checks in the load transaction before committing.
+`validation.sql` should return zero rows. It audits fixture membership, mirrored scores, exactly two rows per scored fixture, no appearances for unscored fixtures, and dates within the season. The ETL runs those checks inside the load transaction and records successful per-season provenance in `analytics.etl_season_loads`.
