@@ -1,6 +1,6 @@
 # Premier League Analytics implementation status
 
-Updated 2026-12-18 (America/Montevideo). Stage 0 is `READY_FOR_MANUAL_COMMIT`. The owner authorized this audit. No implementation stage has been approved or committed through this workflow.
+Updated 2026-12-18 (America/Montevideo). Stage 1 is `READY_FOR_MANUAL_COMMIT`. The owner confirmed the Stage 0 commit. Git verified `6af0b4ed87892d33604cdf533b2998193e26816c` (`docs: record repository audit and implementation roadmap`), which adds only this ledger. This is the latest verified commit.
 
 ## Stage 0 audit
 
@@ -53,8 +53,8 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 
 | Stage | Status | Exit evidence |
 | --- | --- | --- |
-| 0 — Repository Audit | READY_FOR_MANUAL_COMMIT | Audit, evidence, release gates and this ledger reviewed by the owner. |
-| 1 — Project Foundation | NOT_STARTED | Runtime target, reproducible dependencies, logging, environment configuration, ignore rules and lint checks. |
+| 0 — Repository Audit | COMPLETED | Audit and ledger committed manually and verified. Open data and infrastructure questions remain documented. |
+| 1 — Project Foundation | READY_FOR_MANUAL_COMMIT | Clean dependency install on Python 3.15.2, environment and logging tests, Git exclusions, lint and format checks. |
 | 2 — ESPN Data Extraction | NOT_STARTED | Authorized source selected, response contracts and coverage verified, error handling and safe snapshots tested offline. |
 | 3 — Data Transformation and Quality | NOT_STARTED | Typed CSV schemas and tests for invalid, missing and duplicate inputs. |
 | 4 — PostgreSQL Infrastructure | NOT_STARTED | PostgreSQL runs locally with tested schema, indexes, keys and constraints. |
@@ -69,9 +69,24 @@ Stage 0 acceptance is met for repository and dependency inspection, baseline exe
 
 Power BI CSV, Power Query, TMDL, PBIR, PBIP, static validation and Desktop verification are pending. Web deployment has not started, and there is no verified URL.
 
+## Stage 1 foundation
+
+- Reused the owner's `requirements.txt` (`requests==2.34.2`) unchanged as the runtime manifest. Added `requirements-dev.txt` with pinned pytest and Ruff. Transitive dependencies are resolved by pip. Python 3.12 is the language target; clean installation and execution were verified on the available Python 3.15.2. Python 3.12 runtime verification remains pending.
+- Added `.gitignore` for local environment files, virtual environments, generated data and caches, and `.env.example` for optional path and log-level overrides. Configuration resolves relative paths from the project directory and leaves absolute paths intact. Logging configuration is explicit at the future application entry point.
+- Added the `src` package, `src/config.py`, `src/logging_config.py`, `pyproject.toml`, `tests/test_foundation.py` and `docs/setup.md`. Updated this ledger. The existing prototype and its uncommitted edits were preserved. Ruff is scoped to project code and excludes that prototype while it awaits Stage 2. Technical decisions are recorded here until `docs/technical_decisions.md` is created.
+- No data was refreshed. The source authorization, historical match coverage, PostgreSQL integration, Power BI deliverables and web deployment retain the audit status above. Database and source integration tests are not applicable to the foundation.
+
+| Stage 1 verification | Result |
+| --- | --- |
+| `git log -5`, `git show --format= --name-status HEAD`, `git show HEAD --format= --check` | Confirmed the owner commit and verified its scope and whitespace. |
+| `python3 -m venv /private/tmp/pla-stage1-6af0b4e`, then `python -m pip install -r requirements-dev.txt` | Clean installation passed using the temporary venv. The first attempt failed on sandbox DNS; the authorized network retry succeeded. |
+| `python -m pip check` | Passed in the temporary venv. |
+| `python -B -m pytest -p no:cacheprovider` | Four tests passed for default paths, environment overrides, invalid log levels and logging setup. |
+| `python -m ruff check --no-cache .`, `python -m ruff format --no-cache --check .` | Passed after fixing new-code import classification and formatting. |
+| `git check-ignore -v` and a separate `git check-ignore -- .env.example` | Verified ignored local secrets, raw/processed data, venv and metadata. The example file is eligible for staging. |
+
 ## Handoff
 
-- Created `docs/implementation_status.md`. Modified existing files: none.
-- The Stage 0 commit is unconfirmed. Stage only this file, from the project directory: `git add -- docs/implementation_status.md`.
-- Suggested manual commit message: `docs: record repository audit and implementation roadmap`.
-- After the owner confirms the commit, verify it with Git. Start Stage 1 by selecting a reproducible Python target and adding scoped ignore rules for local data, virtual environments and secrets. Obtain an owner decision on the data source before Stage 2 and owner authorization in Stage 10 before publishing.
+- The Stage 1 commit is unconfirmed. From the project directory, use `git add -- .gitignore .env.example pyproject.toml requirements.txt requirements-dev.txt src/__init__.py src/config.py src/logging_config.py tests/test_foundation.py docs/setup.md docs/implementation_status.md`.
+- Suggested manual commit message: `chore: configure project foundation and development environment`.
+- After owner confirmation, verify the commit. The first step of Stage 2 is to resolve the documented source gate with the owner, then verify actual contracts and coverage for the permitted source before implementing the extraction client. Initial public deployment still requires owner authorization in Stage 10.
